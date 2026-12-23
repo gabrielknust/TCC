@@ -1,0 +1,3 @@
+tf32,maior_diferenca_logit_128_500,predicoes_diferentes,acc_final_128,acc_final_500
+True,0.04747819900512695,12,92.14,92.14
+False,1.1444091796875e-05,0,92.15,92.15

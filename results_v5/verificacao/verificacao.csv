@@ -1,0 +1,1132 @@
+bloco,item,esperado,obtido,tolerancia,status,fonte
+Integridade,históricos de treino,60,60,0.0,OK,saved_model_v5/history
+Integridade,históricos com 200 épocas,60,60,0.0,OK,history/*.csv
+Integridade,históricos com 5 épocas de warmup,60,60,0.0,OK,history/*.csv
+Integridade,lr na primeira época de ajuste fino,0.0001,0.0001,1e-09,OK,history/*.csv
+Integridade,lr na última época abaixo de 1e-7,60,60,0.0,OK,history/*.csv
+Integridade,treinos concluídos no log,60,60,0.0,OK,logs/retrain_v5_*.log
+Integridade,etapas com falha no log,0,0,0.0,OK,logs/retrain_v5_*.log
+Integridade,checkpoints .pth (3 por treino),180,180,0.0,OK,saved_model_v5
+Integridade,checkpoints finais com a receita declarada,60,60,0.0,OK,metadados dos .pth
+Integridade,versão do PyTorch nos checkpoints,2.9.1+cu128,2.9.1+cu128,0.0,OK,metadados dos .pth
+Dados,imagens de teste por classe,1000,1000,0.0,OK,CIFAR-10 oficial
+Dados,divisões 40k/5k/5k disjuntas (5 sementes),5,5,0.0,OK,torch.randperm(SPLIT_SEED)
+Checkpoints e logits,rótulos de teste iguais aos oficiais (modelos),50,50,0.0,OK,preds/*_test.npz
+Checkpoints e logits,rótulos de validação iguais aos da divisão (modelos),50,50,0.0,OK,preds/*_val.npz
+Checkpoints e logits,temperaturas do .npz iguais às do .pth (modelos),50,50,0.0,OK,preds e .pth
+Checkpoints e logits,"maior diferença de logit, float32 contra float16",0.0,0.0822,0.1,OK,preds/*_test.npz
+Checkpoints e logits,"maior diferença de acurácia por saída, em pp",0.0,0.05,0.06,OK,preds/*_test.npz
+Checkpoints e logits,"b0, treino 1, acurácia",91.1,91.1,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0, treino 2, acurácia",91.8,91.81,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0, treino 3, acurácia",90.43,90.41,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0, treino 4, acurácia",90.59,90.58,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0, treino 5, acurácia",90.59,90.61,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 do zero, treino 1, acurácia",74.57,74.56,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 do zero, treino 2, acurácia",75.39,75.4,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 do zero, treino 3, acurácia",73.68,73.65,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 do zero, treino 4, acurácia",74.04,74.02,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 do zero, treino 5, acurácia",73.91,73.94,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 1, acurácia",91.1,91.1,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 1, época",200,200,0.0,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 2, acurácia",91.79,91.8,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 2, época",178,178,0.0,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 3, acurácia",90.45,90.44,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 3, época",162,162,0.0,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 4, acurácia",90.47,90.47,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 4, época",189,189,0.0,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 5, acurácia",90.61,90.61,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por acc, treino 5, época",186,186,0.0,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 1, acurácia",88.85,88.86,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 1, época",18,18,0.0,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 2, acurácia",88.9,88.89,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 2, época",19,19,0.0,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 3, acurácia",87.8,87.8,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 3, época",19,19,0.0,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 4, acurácia",88.06,88.06,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 4, época",23,23,0.0,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 5, acurácia",87.82,87.83,0.06,OK,replicas_baseline.csv
+Checkpoints e logits,"b0 por loss, treino 5, época",19,19,0.0,OK,replicas_baseline.csv
+Recálculo dos CSVs,replicas_exits.csv,294,294,0.0011,OK,"294 células, maior diferença 0.0005"
+Recálculo dos CSVs,replicas_operating_points.csv,300,300,0.02,OK,"300 células, maior diferença 0.0005"
+Recálculo dos CSVs,replicas_curves.csv,1680,1680,0.02,OK,"1680 células, maior diferença 0.0005"
+Recálculo dos CSVs,replicas_budget.csv,328,328,0.02,OK,"328 células, maior diferença 0.0000"
+Recálculo dos CSVs,replicas_ece.csv,264,264,0.02,OK,"264 células, maior diferença 0.0005"
+Recálculo dos CSVs,replicas_temperatures.csv,20,20,0.0011,OK,"20 células, maior diferença 0.0004"
+Recálculo dos CSVs,replicas_fixed_exit.csv,80,80,0.02,OK,"80 células, maior diferença 0.0005"
+Recálculo dos CSVs,stats_comparisons.csv,500,500,0.021,OK,"500 células, maior diferença 0.0000"
+Recálculo dos CSVs,replicas_comparisons.csv,360,360,0.002,OK,"360 células, maior diferença 0.0006"
+Recálculo dos CSVs,stats_operating_points.csv,2700,2700,0.0006,OK,"2700 células, maior diferença 0.0000"
+Recálculo dos CSVs,cascade_*.csv da inferência original (float32),6300,6300,0.06,OK,"6300 células, maior diferença 0.0500"
+README 1,"b2, MACs acumulados na saída 1",9.8,9.8215,0.0505,OK,README.md
+README 1,"b2, MACs acumulados na saída 2",19.1,19.1493,0.0505,OK,README.md
+README 1,"b2, MACs acumulados na saída 3",26.6,26.6419,0.0505,OK,README.md
+README 1,"b2, parâmetros acumulados na saída 1",0.04,0.04,0.0055,OK,README.md
+README 1,"b2, parâmetros acumulados na saída 2",0.54,0.54,0.0055,OK,README.md
+README 1,"b2, parâmetros acumulados na saída 3",2.24,2.24,0.0055,OK,README.md
+README 1,"b3, MACs acumulados na saída 1",7.4,7.3833,0.0505,OK,README.md
+README 1,"b3, MACs acumulados na saída 2",14.2,14.1882,0.0505,OK,README.md
+README 1,"b3, MACs acumulados na saída 3",20.5,20.4683,0.0505,OK,README.md
+README 1,"b3, MACs acumulados na saída 4",26.6,26.6419,0.0505,OK,README.md
+README 1,"b3, parâmetros acumulados na saída 1",0.02,0.02,0.0055,OK,README.md
+README 1,"b3, parâmetros acumulados na saída 2",0.24,0.24,0.0055,OK,README.md
+README 1,"b3, parâmetros acumulados na saída 3",0.7,0.7,0.0055,OK,README.md
+README 1,"b3, parâmetros acumulados na saída 4",2.24,2.24,0.0055,OK,README.md
+README 1,"b4, MACs acumulados na saída 1",7.4,7.3833,0.0505,OK,README.md
+README 1,"b4, MACs acumulados na saída 2",10.8,10.8251,0.0505,OK,README.md
+README 1,"b4, MACs acumulados na saída 3",17.2,17.2171,0.0505,OK,README.md
+README 1,"b4, MACs acumulados na saída 4",21.8,21.765,0.0505,OK,README.md
+README 1,"b4, MACs acumulados na saída 5",26.6,26.6419,0.0505,OK,README.md
+README 1,"b4, parâmetros acumulados na saída 1",0.02,0.02,0.0055,OK,README.md
+README 1,"b4, parâmetros acumulados na saída 2",0.06,0.06,0.0055,OK,README.md
+README 1,"b4, parâmetros acumulados na saída 3",0.43,0.43,0.0055,OK,README.md
+README 1,"b4, parâmetros acumulados na saída 4",1.02,1.02,0.0055,OK,README.md
+README 1,"b4, parâmetros acumulados na saída 5",2.24,2.24,0.0055,OK,README.md
+README 1,"b5, MACs acumulados na saída 1",5.0,4.9626,0.0505,OK,README.md
+README 1,"b5, MACs acumulados na saída 2",9.8,9.8215,0.0505,OK,README.md
+README 1,"b5, MACs acumulados na saída 3",14.2,14.1882,0.0505,OK,README.md
+README 1,"b5, MACs acumulados na saída 4",19.1,19.1493,0.0505,OK,README.md
+README 1,"b5, MACs acumulados na saída 5",23.1,23.0616,0.0505,OK,README.md
+README 1,"b5, MACs acumulados na saída 6",26.6,26.6419,0.0505,OK,README.md
+README 1,"b5, parâmetros acumulados na saída 1",0.01,0.01,0.0055,OK,README.md
+README 1,"b5, parâmetros acumulados na saída 2",0.04,0.04,0.0055,OK,README.md
+README 1,"b5, parâmetros acumulados na saída 3",0.24,0.24,0.0055,OK,README.md
+README 1,"b5, parâmetros acumulados na saída 4",0.55,0.55,0.0055,OK,README.md
+README 1,"b5, parâmetros acumulados na saída 5",1.34,1.34,0.0055,OK,README.md
+README 1,"b5, parâmetros acumulados na saída 6",2.24,2.24,0.0055,OK,README.md
+README 2,"b0, média",90.9,90.902,0.0055,OK,README.md
+README 2,"b0, desvio",0.56,0.5619,0.0055,OK,README.md
+README 2,"b2 equal, saída 1, média",81.55,81.55,0.0055,OK,README.md
+README 2,"b2 equal, saída 1, desvio",0.67,0.6675,0.0055,OK,README.md
+README 2,"b2 equal, saída 2, média",90.21,90.208,0.0055,OK,README.md
+README 2,"b2 equal, saída 2, desvio",0.1,0.1033,0.0055,OK,README.md
+README 2,"b2 equal, saída final, média",90.53,90.528,0.0055,OK,README.md
+README 2,"b2 equal, saída final, desvio",0.27,0.2726,0.0055,OK,README.md
+README 2,"b2 linspace, saída 1, média",74.4,74.398,0.0055,OK,README.md
+README 2,"b2 linspace, saída 1, desvio",0.8,0.8043,0.0055,OK,README.md
+README 2,"b2 linspace, saída 2, média",90.77,90.772,0.0055,OK,README.md
+README 2,"b2 linspace, saída 2, desvio",0.28,0.2846,0.0055,OK,README.md
+README 2,"b2 linspace, saída final, média",91.26,91.26,0.0055,OK,README.md
+README 2,"b2 linspace, saída final, desvio",0.29,0.2902,0.0055,OK,README.md
+README 2,"b3 equal, saída 1, média",67.2,67.2,0.0055,OK,README.md
+README 2,"b3 equal, saída 1, desvio",0.43,0.4284,0.0055,OK,README.md
+README 2,"b3 equal, saída 2, média",88.92,88.916,0.0055,OK,README.md
+README 2,"b3 equal, saída 2, desvio",0.38,0.3775,0.0055,OK,README.md
+README 2,"b3 equal, saída 3, média",90.7,90.7,0.0055,OK,README.md
+README 2,"b3 equal, saída 3, desvio",0.13,0.1269,0.0055,OK,README.md
+README 2,"b3 equal, saída final, média",90.84,90.84,0.0055,OK,README.md
+README 2,"b3 equal, saída final, desvio",0.23,0.2316,0.0055,OK,README.md
+README 2,"b3 linspace, saída 1, média",58.6,58.596,0.0055,OK,README.md
+README 2,"b3 linspace, saída 1, desvio",1.18,1.1759,0.0055,OK,README.md
+README 2,"b3 linspace, saída 2, média",89.14,89.138,0.0055,OK,README.md
+README 2,"b3 linspace, saída 2, desvio",0.36,0.357,0.0055,OK,README.md
+README 2,"b3 linspace, saída 3, média",91.34,91.34,0.0055,OK,README.md
+README 2,"b3 linspace, saída 3, desvio",0.49,0.4932,0.0055,OK,README.md
+README 2,"b3 linspace, saída final, média",91.62,91.616,0.0055,OK,README.md
+README 2,"b3 linspace, saída final, desvio",0.45,0.4469,0.0055,OK,README.md
+README 2,"b3 inv_linspace, saída 1, média",69.71,69.714,0.0055,OK,README.md
+README 2,"b3 inv_linspace, saída 1, desvio",0.46,0.4556,0.0055,OK,README.md
+README 2,"b3 inv_linspace, saída 2, média",88.48,88.484,0.0055,OK,README.md
+README 2,"b3 inv_linspace, saída 2, desvio",0.16,0.1632,0.0055,OK,README.md
+README 2,"b3 inv_linspace, saída 3, média",89.87,89.868,0.0055,OK,README.md
+README 2,"b3 inv_linspace, saída 3, desvio",0.25,0.25,0.0055,OK,README.md
+README 2,"b3 inv_linspace, saída final, média",89.83,89.832,0.0055,OK,README.md
+README 2,"b3 inv_linspace, saída final, desvio",0.23,0.2297,0.0055,OK,README.md
+README 2,"b4 equal, saída 1, média",66.03,66.028,0.0055,OK,README.md
+README 2,"b4 equal, saída 1, desvio",0.35,0.3521,0.0055,OK,README.md
+README 2,"b4 equal, saída 2, média",83.7,83.704,0.0055,OK,README.md
+README 2,"b4 equal, saída 2, desvio",0.62,0.6238,0.0055,OK,README.md
+README 2,"b4 equal, saída 3, média",89.63,89.63,0.0055,OK,README.md
+README 2,"b4 equal, saída 3, desvio",0.3,0.2989,0.0055,OK,README.md
+README 2,"b4 equal, saída 4, média",90.34,90.34,0.0055,OK,README.md
+README 2,"b4 equal, saída 4, desvio",0.3,0.3002,0.0055,OK,README.md
+README 2,"b4 equal, saída final, média",90.48,90.482,0.0055,OK,README.md
+README 2,"b4 equal, saída final, desvio",0.32,0.3228,0.0055,OK,README.md
+README 2,"b4 linspace, saída 1, média",57.54,57.542,0.0055,OK,README.md
+README 2,"b4 linspace, saída 1, desvio",0.92,0.9179,0.0055,OK,README.md
+README 2,"b4 linspace, saída 2, média",81.34,81.336,0.0055,OK,README.md
+README 2,"b4 linspace, saída 2, desvio",0.52,0.5201,0.0055,OK,README.md
+README 2,"b4 linspace, saída 3, média",90.03,90.028,0.0055,OK,README.md
+README 2,"b4 linspace, saída 3, desvio",0.41,0.4106,0.0055,OK,README.md
+README 2,"b4 linspace, saída 4, média",90.85,90.848,0.0055,OK,README.md
+README 2,"b4 linspace, saída 4, desvio",0.39,0.3887,0.0055,OK,README.md
+README 2,"b4 linspace, saída final, média",90.82,90.816,0.0055,OK,README.md
+README 2,"b4 linspace, saída final, desvio",0.35,0.3521,0.0055,OK,README.md
+README 2,"b5 equal, saída 1, média",53.02,53.022,0.0055,OK,README.md
+README 2,"b5 equal, saída 1, desvio",1.1,1.1022,0.0055,OK,README.md
+README 2,"b5 equal, saída 2, média",79.04,79.04,0.0055,OK,README.md
+README 2,"b5 equal, saída 2, desvio",0.38,0.3795,0.0055,OK,README.md
+README 2,"b5 equal, saída 3, média",88.92,88.918,0.0055,OK,README.md
+README 2,"b5 equal, saída 3, desvio",0.14,0.1411,0.0055,OK,README.md
+README 2,"b5 equal, saída 4, média",90.33,90.332,0.0055,OK,README.md
+README 2,"b5 equal, saída 4, desvio",0.1,0.1011,0.0055,OK,README.md
+README 2,"b5 equal, saída 5, média",90.61,90.614,0.0055,OK,README.md
+README 2,"b5 equal, saída 5, desvio",0.2,0.2007,0.0055,OK,README.md
+README 2,"b5 equal, saída final, média",90.6,90.604,0.0055,OK,README.md
+README 2,"b5 equal, saída final, desvio",0.25,0.2534,0.0055,OK,README.md
+README 2,"b5 linspace, saída 1, média",44.31,44.306,0.0055,OK,README.md
+README 2,"b5 linspace, saída 1, desvio",0.92,0.9182,0.0055,OK,README.md
+README 2,"b5 linspace, saída 2, média",74.97,74.968,0.0055,OK,README.md
+README 2,"b5 linspace, saída 2, desvio",0.59,0.5932,0.0055,OK,README.md
+README 2,"b5 linspace, saída 3, média",88.73,88.73,0.0055,OK,README.md
+README 2,"b5 linspace, saída 3, desvio",0.28,0.2768,0.0055,OK,README.md
+README 2,"b5 linspace, saída 4, média",90.44,90.442,0.0055,OK,README.md
+README 2,"b5 linspace, saída 4, desvio",0.3,0.2994,0.0055,OK,README.md
+README 2,"b5 linspace, saída 5, média",91.0,90.996,0.0055,OK,README.md
+README 2,"b5 linspace, saída 5, desvio",0.34,0.3368,0.0055,OK,README.md
+README 2,"b5 linspace, saída final, média",90.97,90.968,0.0055,OK,README.md
+README 2,"b5 linspace, saída final, desvio",0.4,0.3995,0.0055,OK,README.md
+README 3,"b2 equal, T da saída 1",1.13,1.1269,0.0055,OK,README.md
+README 3,"b2 equal, T da saída 2",2.47,2.4652,0.0055,OK,README.md
+README 3,"b2 equal, T da saída 3",2.46,2.4618,0.0055,OK,README.md
+README 3,"b2 equal, T overall",1.79,1.7904,0.0055,OK,README.md
+README 3,"b2 linspace, T da saída 1",1.05,1.0478,0.0055,OK,README.md
+README 3,"b2 linspace, T da saída 2",2.31,2.3091,0.0055,OK,README.md
+README 3,"b2 linspace, T da saída 3",2.36,2.3582,0.0055,OK,README.md
+README 3,"b2 linspace, T overall",1.62,1.621,0.0055,OK,README.md
+README 3,"b3 equal, T da saída 1",1.05,1.0488,0.0055,OK,README.md
+README 3,"b3 equal, T da saída 2",1.94,1.9411,0.0055,OK,README.md
+README 3,"b3 equal, T da saída 3",2.65,2.6501,0.0055,OK,README.md
+README 3,"b3 equal, T da saída 4",2.44,2.4376,0.0055,OK,README.md
+README 3,"b3 equal, T overall",1.76,1.7594,0.0055,OK,README.md
+README 3,"b3 linspace, T da saída 1",1.04,1.0376,0.0055,OK,README.md
+README 3,"b3 linspace, T da saída 2",1.71,1.7122,0.0055,OK,README.md
+README 3,"b3 linspace, T da saída 3",2.52,2.5239,0.0055,OK,README.md
+README 3,"b3 linspace, T da saída 4",2.36,2.363,0.0055,OK,README.md
+README 3,"b3 linspace, T overall",1.67,1.6673,0.0055,OK,README.md
+README 3,"b4 equal, T da saída 1",1.05,1.0483,0.0055,OK,README.md
+README 3,"b4 equal, T da saída 2",1.15,1.1526,0.0055,OK,README.md
+README 3,"b4 equal, T da saída 3",2.2,2.196,0.0055,OK,README.md
+README 3,"b4 equal, T da saída 4",2.68,2.6829,0.0055,OK,README.md
+README 3,"b4 equal, T da saída 5",2.49,2.4884,0.0055,OK,README.md
+README 3,"b4 equal, T overall",1.64,1.6437,0.0055,OK,README.md
+README 3,"b4 linspace, T da saída 1",1.04,1.0367,0.0055,OK,README.md
+README 3,"b4 linspace, T da saída 2",1.09,1.0914,0.0055,OK,README.md
+README 3,"b4 linspace, T da saída 3",2.04,2.0371,0.0055,OK,README.md
+README 3,"b4 linspace, T da saída 4",2.57,2.5725,0.0055,OK,README.md
+README 3,"b4 linspace, T da saída 5",2.39,2.3924,0.0055,OK,README.md
+README 3,"b4 linspace, T overall",1.55,1.5462,0.0055,OK,README.md
+README 3,"b5 equal, T da saída 1",1.09,1.0891,0.0055,OK,README.md
+README 3,"b5 equal, T da saída 2",1.09,1.0948,0.0055,OK,README.md
+README 3,"b5 equal, T da saída 3",1.82,1.8242,0.0055,OK,README.md
+README 3,"b5 equal, T da saída 4",2.45,2.4522,0.0055,OK,README.md
+README 3,"b5 equal, T da saída 5",2.67,2.6666,0.0055,OK,README.md
+README 3,"b5 equal, T da saída 6",2.41,2.408,0.0055,OK,README.md
+README 3,"b5 equal, T overall",1.69,1.6853,0.0055,OK,README.md
+README 3,"b5 linspace, T da saída 1",1.18,1.1755,0.0055,OK,README.md
+README 3,"b5 linspace, T da saída 2",1.07,1.0659,0.0055,OK,README.md
+README 3,"b5 linspace, T da saída 3",1.68,1.6788,0.0055,OK,README.md
+README 3,"b5 linspace, T da saída 4",2.36,2.363,0.0055,OK,README.md
+README 3,"b5 linspace, T da saída 5",2.62,2.6201,0.0055,OK,README.md
+README 3,"b5 linspace, T da saída 6",2.37,2.3719,0.0055,OK,README.md
+README 3,"b5 linspace, T overall",1.67,1.6656,0.0055,OK,README.md
+README 3,"acerto na borda, p_tar 0.5, none, média",76.7,76.7226,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.5, none, pior",71.0,70.96,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.5, overall, média",85.2,85.234,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.5, overall, pior",82.8,82.8322,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.5, branches, média",78.3,78.2657,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.5, branches, pior",73.8,73.8074,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.55, none, média",79.7,79.6743,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.55, none, pior",75.3,75.3077,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.55, overall, média",87.5,87.5183,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.55, overall, pior",85.8,85.7903,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.55, branches, média",81.5,81.4837,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.55, branches, pior",77.8,77.7677,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.6, none, média",82.3,82.2867,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.6, none, pior",79.2,79.1792,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.6, overall, média",89.2,89.2389,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.6, overall, pior",87.8,87.7574,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.6, branches, média",84.3,84.3206,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.6, branches, pior",81.7,81.749,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.65, none, média",84.5,84.5296,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.65, none, pior",82.1,82.0878,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.65, overall, média",90.6,90.5887,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.65, overall, pior",89.3,89.289,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.65, branches, média",86.9,86.8594,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.65, branches, pior",84.6,84.5815,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.7, none, média",86.5,86.4952,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.7, none, pior",84.5,84.4509,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.7, overall, média",91.7,91.7404,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.7, overall, pior",90.5,90.5308,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.7, branches, média",89.1,89.1236,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.7, branches, pior",87.1,87.0988,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.75, none, média",88.2,88.1999,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.75, none, pior",86.4,86.413,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.75, overall, média",92.8,92.7964,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.75, overall, pior",91.6,91.5931,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.75, branches, média",91.1,91.1465,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.75, branches, pior",89.7,89.6911,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.8, none, média",89.7,89.6909,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.8, none, pior",88.1,88.1097,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.8, overall, média",93.8,93.7505,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.8, overall, pior",92.6,92.5625,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.8, branches, média",93.0,93.0127,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.8, branches, pior",91.8,91.802,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.85, none, média",91.1,91.0785,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.85, none, pior",89.6,89.5595,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.85, overall, média",94.7,94.7262,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.85, overall, pior",93.5,93.5309,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.85, branches, média",94.7,94.7267,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.85, branches, pior",93.6,93.5645,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.9, none, média",92.5,92.4974,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.9, none, pior",91.1,91.1302,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.9, overall, média",95.8,95.7509,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.9, overall, pior",94.6,94.6223,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.9, branches, média",96.4,96.3929,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.9, branches, pior",95.7,95.703,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.95, none, média",94.1,94.1336,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.95, none, pior",92.8,92.7622,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.95, overall, média",96.9,96.9488,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.95, overall, pior",96.0,96.0478,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.95, branches, média",98.1,98.076,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.95, branches, pior",97.6,97.6132,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.96, none, média",94.5,94.5363,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.96, none, pior",93.2,93.1694,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.96, overall, média",97.3,97.2522,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.96, overall, pior",96.4,96.4341,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.96, branches, média",98.4,98.4314,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.96, branches, pior",98.0,98.0257,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.97, none, média",95.0,95.0044,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.97, none, pior",93.7,93.68,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.97, overall, média",97.6,97.5945,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.97, overall, pior",96.9,96.8973,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.97, branches, média",98.8,98.7791,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.97, branches, pior",98.4,98.3667,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.98, none, média",95.6,95.5613,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.98, none, pior",94.3,94.2522,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.98, overall, média",98.0,98.0228,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.98, overall, pior",97.4,97.3871,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.98, branches, média",99.1,99.1458,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.98, branches, pior",98.8,98.8292,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.99, none, média",96.3,96.32,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.99, none, pior",95.1,95.0676,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.99, overall, média",98.6,98.5785,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.99, overall, pior",98.1,98.0533,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.99, branches, média",99.5,99.5304,0.0505,OK,README.md
+README 3,"acerto na borda, p_tar 0.99, branches, pior",99.3,99.2518,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.5, none",0.1,0.083,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.5, none",39.7,39.6765,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.5, overall",0.6,0.5832,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.5, overall",37.3,37.2944,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.5, branches",0.8,0.7765,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.5, branches",39.5,39.4647,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.55, none",0.2,0.2285,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.55, none",39.7,39.6886,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.55, overall",1.2,1.1677,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.55, overall",39.4,39.3638,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.55, branches",1.5,1.4937,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.55, branches",42.6,42.5968,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.6, none",0.4,0.447,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.6, none",42.0,41.996,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.6, overall",1.9,1.9353,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.6, overall",42.9,42.9096,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.6, branches",2.5,2.518,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.6, branches",45.2,45.2475,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.65, none",0.8,0.7705,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.65, none",42.1,42.1428,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.65, overall",2.9,2.9135,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.65, overall",45.8,45.833,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.65, branches",3.9,3.8875,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.65, branches",47.1,47.117,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.7, none",1.2,1.238,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.7, none",43.4,43.4183,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.7, overall",4.2,4.1532,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.7, overall",47.1,47.0655,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.7, branches",5.6,5.6412,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.7, branches",49.9,49.8556,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.75, none",1.8,1.844,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.75, none",45.0,44.9643,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.75, overall",5.7,5.6688,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.75, overall",49.2,49.214,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.75, branches",7.8,7.819,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.75, branches",52.3,52.3284,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.8, none",2.7,2.6763,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.8, none",46.1,46.1401,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.8, overall",7.4,7.448,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.8, overall",51.2,51.2025,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.8, branches",10.6,10.5538,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.8, branches",55.3,55.2507,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.85, none",3.8,3.8383,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.85, none",48.2,48.1703,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.85, overall",9.7,9.6913,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.85, overall",53.7,53.7099,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.85, branches",14.0,14.014,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.85, branches",58.7,58.7153,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.9, none",5.6,5.563,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.9, none",49.9,49.9066,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.9, overall",12.7,12.6568,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.9, overall",57.0,56.9935,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.9, branches",18.8,18.7715,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.9, branches",62.9,62.9422,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.95, none",8.5,8.4902,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.95, none",52.8,52.7501,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.95, overall",17.3,17.2812,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.95, overall",61.8,61.8245,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.95, branches",26.8,26.7617,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.95, branches",69.3,69.3017,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.96, none",9.4,9.424,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.96, none",53.7,53.7213,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.96, overall",18.7,18.727,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.96, overall",63.2,63.2161,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.96, branches",29.3,29.3322,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.96, branches",71.1,71.057,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.97, none",10.6,10.6058,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.97, none",54.9,54.9249,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.97, overall",20.6,20.6025,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.97, overall",65.0,64.9905,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.97, branches",32.6,32.6472,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.97, branches",73.2,73.2129,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.98, none",12.2,12.2102,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.98, none",56.7,56.6983,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.98, overall",23.3,23.3135,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.98, overall",67.4,67.3688,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.98, branches",37.4,37.4112,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.98, branches",75.9,75.9094,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.99, none",14.8,14.839,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.99, none",59.5,59.5156,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.99, overall",27.9,27.931,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.99, overall",71.0,70.9803,0.0505,OK,README.md
+README 3,"fração na nuvem, p_tar 0.99, branches",45.7,45.725,0.0505,OK,README.md
+README 3,"acerto na nuvem, p_tar 0.99, branches",79.7,79.7175,0.0505,OK,README.md
+README 3,"ECE b3 linspace, none, saída 1",1.2,1.1798,0.0505,OK,README.md
+README 3,"ECE b3 linspace, none, saída 2",5.5,5.4686,0.0505,OK,README.md
+README 3,"ECE b3 linspace, none, saída 3",6.1,6.0582,0.0505,OK,README.md
+README 3,"ECE b3 linspace, none, saída final",6.3,6.3306,0.0505,OK,README.md
+README 3,"ECE b3 linspace, overall, saída 1",15.1,15.1353,0.0505,OK,README.md
+README 3,"ECE b3 linspace, overall, saída 2",1.2,1.2066,0.0505,OK,README.md
+README 3,"ECE b3 linspace, overall, saída 3",4.0,4.0477,0.0505,OK,README.md
+README 3,"ECE b3 linspace, overall, saída final",4.5,4.5342,0.0505,OK,README.md
+README 3,"ECE b3 linspace, branches, saída 1",1.4,1.3696,0.0505,OK,README.md
+README 3,"ECE b3 linspace, branches, saída 2",1.0,0.9871,0.0505,OK,README.md
+README 3,"ECE b3 linspace, branches, saída 3",1.1,1.0672,0.0505,OK,README.md
+README 3,"ECE b3 linspace, branches, saída final",1.5,1.5168,0.0505,OK,README.md
+README 3,"ECE b5 linspace, none, saída 1",3.2,3.2339,0.0505,OK,README.md
+README 3,"ECE b5 linspace, none, saída 2",1.4,1.4253,0.0505,OK,README.md
+README 3,"ECE b5 linspace, none, saída 3",5.3,5.3335,0.0505,OK,README.md
+README 3,"ECE b5 linspace, none, saída 4",6.3,6.3357,0.0505,OK,README.md
+README 3,"ECE b5 linspace, none, saída 5",6.5,6.5343,0.0505,OK,README.md
+README 3,"ECE b5 linspace, none, saída final",6.9,6.8935,0.0505,OK,README.md
+README 3,"ECE b5 linspace, overall, saída 1",9.9,9.9083,0.0505,OK,README.md
+README 3,"ECE b5 linspace, overall, saída 2",13.1,13.1385,0.0505,OK,README.md
+README 3,"ECE b5 linspace, overall, saída 3",0.9,0.9393,0.0505,OK,README.md
+README 3,"ECE b5 linspace, overall, saída 4",3.8,3.8138,0.0505,OK,README.md
+README 3,"ECE b5 linspace, overall, saída 5",4.6,4.5894,0.0505,OK,README.md
+README 3,"ECE b5 linspace, overall, saída final",5.0,4.9767,0.0505,OK,README.md
+README 3,"ECE b5 linspace, branches, saída 1",1.6,1.6384,0.0505,OK,README.md
+README 3,"ECE b5 linspace, branches, saída 2",1.3,1.263,0.0505,OK,README.md
+README 3,"ECE b5 linspace, branches, saída 3",0.8,0.7851,0.0505,OK,README.md
+README 3,"ECE b5 linspace, branches, saída 4",0.9,0.8614,0.0505,OK,README.md
+README 3,"ECE b5 linspace, branches, saída 5",1.0,1.0341,0.0505,OK,README.md
+README 3,"ECE b5 linspace, branches, saída final",1.6,1.5821,0.0505,OK,README.md
+README 5,"b2 equal, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b2 equal, limiar por treino",0.8,0.8,1e-06,OK,README.md
+README 5,"b2 equal, limiar por treino",0.75,0.75,1e-06,OK,README.md
+README 5,"b2 equal, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b2 equal, limiar por treino",0.75,0.75,1e-06,OK,README.md
+README 5,"b2 equal, acurácia, média",90.51,90.514,0.0055,OK,README.md
+README 5,"b2 equal, acurácia, desvio",0.27,0.2656,0.0055,OK,README.md
+README 5,"b2 equal, MACs, média",16.4,16.4438,0.0505,OK,README.md
+README 5,"b2 equal, MACs, desvio",1.1,1.1496,0.0505,OK,README.md
+README 5,"b2 equal, % do b0",62.0,61.7215,0.5005,OK,README.md
+README 5,"b2 equal, na borda, média",87.8,87.846,0.0505,OK,README.md
+README 5,"b2 equal, na borda, desvio",3.4,3.4319,0.0505,OK,README.md
+README 5,"b2 equal, acerto na borda",95.1,95.0861,0.0505,OK,README.md
+README 5,"b2 equal, acerto na nuvem",57.0,57.0134,0.0505,OK,README.md
+README 5,"b2 linspace, limiar por treino",0.8,0.8,1e-06,OK,README.md
+README 5,"b2 linspace, limiar por treino",0.95,0.95,1e-06,OK,README.md
+README 5,"b2 linspace, limiar por treino",0.8,0.8,1e-06,OK,README.md
+README 5,"b2 linspace, limiar por treino",0.96,0.96,1e-06,OK,README.md
+README 5,"b2 linspace, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b2 linspace, acurácia, média",91.15,91.148,0.0055,OK,README.md
+README 5,"b2 linspace, acurácia, desvio",0.3,0.2991,0.0055,OK,README.md
+README 5,"b2 linspace, MACs, média",19.1,19.1153,0.0505,OK,README.md
+README 5,"b2 linspace, MACs, desvio",1.3,1.3394,0.0505,OK,README.md
+README 5,"b2 linspace, % do b0",72.0,71.749,0.5005,OK,README.md
+README 5,"b2 linspace, na borda, média",84.4,84.352,0.0505,OK,README.md
+README 5,"b2 linspace, na borda, desvio",5.5,5.5445,0.0505,OK,README.md
+README 5,"b2 linspace, acerto na borda",96.4,96.3583,0.0505,OK,README.md
+README 5,"b2 linspace, acerto na nuvem",62.2,62.1543,0.0505,OK,README.md
+README 5,"b3 equal, limiar por treino",0.95,0.95,1e-06,OK,README.md
+README 5,"b3 equal, limiar por treino",0.95,0.95,1e-06,OK,README.md
+README 5,"b3 equal, limiar por treino",0.75,0.75,1e-06,OK,README.md
+README 5,"b3 equal, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b3 equal, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b3 equal, acurácia, média",90.7,90.702,0.0055,OK,README.md
+README 5,"b3 equal, acurácia, desvio",0.38,0.3809,0.0055,OK,README.md
+README 5,"b3 equal, MACs, média",16.3,16.3128,0.0505,OK,README.md
+README 5,"b3 equal, MACs, desvio",1.1,1.1095,0.0505,OK,README.md
+README 5,"b3 equal, % do b0",61.0,61.2298,0.5005,OK,README.md
+README 5,"b3 equal, na borda, média",87.0,87.034,0.0505,OK,README.md
+README 5,"b3 equal, na borda, desvio",4.9,4.9243,0.0505,OK,README.md
+README 5,"b3 equal, acerto na borda",95.5,95.5275,0.0505,OK,README.md
+README 5,"b3 equal, acerto na nuvem",57.1,57.1083,0.0505,OK,README.md
+README 5,"b3 linspace, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b3 linspace, limiar por treino",0.95,0.95,1e-06,OK,README.md
+README 5,"b3 linspace, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b3 linspace, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b3 linspace, limiar por treino",0.8,0.8,1e-06,OK,README.md
+README 5,"b3 linspace, acurácia, média",91.44,91.444,0.0055,OK,README.md
+README 5,"b3 linspace, acurácia, desvio",0.39,0.3864,0.0055,OK,README.md
+README 5,"b3 linspace, MACs, média",16.6,16.6106,0.0505,OK,README.md
+README 5,"b3 linspace, MACs, desvio",0.7,0.7013,0.0505,OK,README.md
+README 5,"b3 linspace, % do b0",62.0,62.3478,0.5005,OK,README.md
+README 5,"b3 linspace, na borda, média",88.0,88.034,0.0505,OK,README.md
+README 5,"b3 linspace, na borda, desvio",3.7,3.6689,0.0505,OK,README.md
+README 5,"b3 linspace, acerto na borda",95.9,95.9033,0.0505,OK,README.md
+README 5,"b3 linspace, acerto na nuvem",58.1,58.0867,0.0505,OK,README.md
+README 5,"b3 inv_linspace, limiar por treino",0.95,0.95,1e-06,OK,README.md
+README 5,"b3 inv_linspace, limiar por treino",0.97,0.97,1e-06,OK,README.md
+README 5,"b3 inv_linspace, limiar por treino",0.8,0.8,1e-06,OK,README.md
+README 5,"b3 inv_linspace, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b3 inv_linspace, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b3 inv_linspace, acurácia, média",89.69,89.692,0.0055,OK,README.md
+README 5,"b3 inv_linspace, acurácia, desvio",0.38,0.3832,0.0055,OK,README.md
+README 5,"b3 inv_linspace, MACs, média",15.9,15.8841,0.0505,OK,README.md
+README 5,"b3 inv_linspace, MACs, desvio",1.2,1.2367,0.0505,OK,README.md
+README 5,"b3 inv_linspace, % do b0",60.0,59.6209,0.5005,OK,README.md
+README 5,"b3 inv_linspace, na borda, média",86.7,86.692,0.0505,OK,README.md
+README 5,"b3 inv_linspace, na borda, desvio",5.6,5.5757,0.0505,OK,README.md
+README 5,"b3 inv_linspace, acerto na borda",94.9,94.8792,0.0505,OK,README.md
+README 5,"b3 inv_linspace, acerto na nuvem",54.2,54.2246,0.0505,OK,README.md
+README 5,"b4 equal, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b4 equal, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b4 equal, limiar por treino",0.75,0.75,1e-06,OK,README.md
+README 5,"b4 equal, limiar por treino",0.95,0.95,1e-06,OK,README.md
+README 5,"b4 equal, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b4 equal, acurácia, média",90.37,90.372,0.0055,OK,README.md
+README 5,"b4 equal, acurácia, desvio",0.47,0.4695,0.0055,OK,README.md
+README 5,"b4 equal, MACs, média",15.6,15.6244,0.0505,OK,README.md
+README 5,"b4 equal, MACs, desvio",1.5,1.4591,0.0505,OK,README.md
+README 5,"b4 equal, % do b0",59.0,58.646,0.5005,OK,README.md
+README 5,"b4 equal, na borda, média",89.7,89.722,0.0505,OK,README.md
+README 5,"b4 equal, na borda, desvio",4.4,4.4163,0.0505,OK,README.md
+README 5,"b4 equal, acerto na borda",94.5,94.4996,0.0505,OK,README.md
+README 5,"b4 equal, acerto na nuvem",52.9,52.9338,0.0505,OK,README.md
+README 5,"b4 linspace, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b4 linspace, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b4 linspace, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b4 linspace, limiar por treino",0.97,0.97,1e-06,OK,README.md
+README 5,"b4 linspace, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b4 linspace, acurácia, média",90.88,90.882,0.0055,OK,README.md
+README 5,"b4 linspace, acurácia, desvio",0.39,0.3918,0.0055,OK,README.md
+README 5,"b4 linspace, MACs, média",16.6,16.6372,0.0505,OK,README.md
+README 5,"b4 linspace, MACs, desvio",1.2,1.1776,0.0505,OK,README.md
+README 5,"b4 linspace, % do b0",62.0,62.4474,0.5005,OK,README.md
+README 5,"b4 linspace, na borda, média",89.3,89.316,0.0505,OK,README.md
+README 5,"b4 linspace, na borda, desvio",4.3,4.3109,0.0505,OK,README.md
+README 5,"b4 linspace, acerto na borda",95.1,95.109,0.0505,OK,README.md
+README 5,"b4 linspace, acerto na nuvem",54.1,54.121,0.0505,OK,README.md
+README 5,"b5 equal, limiar por treino",0.95,0.95,1e-06,OK,README.md
+README 5,"b5 equal, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b5 equal, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b5 equal, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b5 equal, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b5 equal, acurácia, média",90.61,90.606,0.0055,OK,README.md
+README 5,"b5 equal, acurácia, desvio",0.18,0.1824,0.0055,OK,README.md
+README 5,"b5 equal, MACs, média",15.5,15.536,0.0505,OK,README.md
+README 5,"b5 equal, MACs, desvio",0.9,0.863,0.0505,OK,README.md
+README 5,"b5 equal, % do b0",58.0,58.3139,0.5005,OK,README.md
+README 5,"b5 equal, na borda, média",89.9,89.886,0.0505,OK,README.md
+README 5,"b5 equal, na borda, desvio",2.9,2.9478,0.0505,OK,README.md
+README 5,"b5 equal, acerto na borda",94.8,94.8172,0.0505,OK,README.md
+README 5,"b5 equal, acerto na nuvem",52.6,52.6214,0.0505,OK,README.md
+README 5,"b5 linspace, limiar por treino",0.95,0.95,1e-06,OK,README.md
+README 5,"b5 linspace, limiar por treino",0.9,0.9,1e-06,OK,README.md
+README 5,"b5 linspace, limiar por treino",0.8,0.8,1e-06,OK,README.md
+README 5,"b5 linspace, limiar por treino",0.95,0.95,1e-06,OK,README.md
+README 5,"b5 linspace, limiar por treino",0.85,0.85,1e-06,OK,README.md
+README 5,"b5 linspace, acurácia, média",90.96,90.956,0.0055,OK,README.md
+README 5,"b5 linspace, acurácia, desvio",0.38,0.3771,0.0055,OK,README.md
+README 5,"b5 linspace, MACs, média",16.1,16.1348,0.0505,OK,README.md
+README 5,"b5 linspace, MACs, desvio",1.2,1.1508,0.0505,OK,README.md
+README 5,"b5 linspace, % do b0",61.0,60.5616,0.5005,OK,README.md
+README 5,"b5 linspace, na borda, média",89.6,89.634,0.0505,OK,README.md
+README 5,"b5 linspace, na borda, desvio",4.2,4.1555,0.0505,OK,README.md
+README 5,"b5 linspace, acerto na borda",95.1,95.1469,0.0505,OK,README.md
+README 5,"b5 linspace, acerto na nuvem",53.6,53.6388,0.0505,OK,README.md
+README 5,"b2 equal, até 12 M",87.53,87.53,0.0055,OK,README.md
+README 5,"b2 equal, até 14 M",89.53,89.528,0.0055,OK,README.md
+README 5,"b2 equal, até 16 M",90.42,90.418,0.0055,OK,README.md
+README 5,"b2 equal, até 18 M",90.64,90.636,0.0055,OK,README.md
+README 5,"b2 linspace, até 12 M, sem operação",0,0,0.0,OK,README.md
+README 5,"b2 linspace, até 14 M",87.16,87.158,0.0055,OK,README.md
+README 5,"b2 linspace, até 16 M",89.92,89.922,0.0055,OK,README.md
+README 5,"b2 linspace, até 18 M",90.98,90.978,0.0055,OK,README.md
+README 5,"b3 equal, até 12 M",87.03,87.032,0.0055,OK,README.md
+README 5,"b3 equal, até 14 M",89.85,89.854,0.0055,OK,README.md
+README 5,"b3 equal, até 16 M",90.68,90.684,0.0055,OK,README.md
+README 5,"b3 equal, até 18 M",90.82,90.818,0.0055,OK,README.md
+README 5,"b3 linspace, até 12 M, sem operação",0,0,0.0,OK,README.md
+README 5,"b3 linspace, até 14 M",89.57,89.566,0.0055,OK,README.md
+README 5,"b3 linspace, até 16 M",91.34,91.338,0.0055,OK,README.md
+README 5,"b3 linspace, até 18 M",91.51,91.51,0.0055,OK,README.md
+README 5,"b3 inv_linspace, até 12 M",87.1,87.104,0.0055,OK,README.md
+README 5,"b3 inv_linspace, até 14 M",89.25,89.246,0.0055,OK,README.md
+README 5,"b3 inv_linspace, até 16 M",89.74,89.738,0.0055,OK,README.md
+README 5,"b3 inv_linspace, até 18 M",89.8,89.798,0.0055,OK,README.md
+README 5,"b4 equal, até 12 M",87.48,87.48,0.0055,OK,README.md
+README 5,"b4 equal, até 14 M",89.91,89.908,0.0055,OK,README.md
+README 5,"b4 equal, até 16 M",90.43,90.43,0.0055,OK,README.md
+README 5,"b4 equal, até 18 M",90.57,90.574,0.0055,OK,README.md
+README 5,"b4 linspace, até 12 M",86.23,86.234,0.0055,OK,README.md
+README 5,"b4 linspace, até 14 M",89.82,89.816,0.0055,OK,README.md
+README 5,"b4 linspace, até 16 M",90.79,90.786,0.0055,OK,README.md
+README 5,"b4 linspace, até 18 M",90.97,90.966,0.0055,OK,README.md
+README 5,"b5 equal, até 12 M",88.02,88.016,0.0055,OK,README.md
+README 5,"b5 equal, até 14 M",90.2,90.196,0.0055,OK,README.md
+README 5,"b5 equal, até 16 M",90.64,90.636,0.0055,OK,README.md
+README 5,"b5 equal, até 18 M",90.71,90.71,0.0055,OK,README.md
+README 5,"b5 linspace, até 12 M",86.34,86.344,0.0055,OK,README.md
+README 5,"b5 linspace, até 14 M",90.03,90.026,0.0055,OK,README.md
+README 5,"b5 linspace, até 16 M",90.93,90.926,0.0055,OK,README.md
+README 5,"b5 linspace, até 18 M",91.09,91.09,0.0055,OK,README.md
+README 5,"b2 equal, acurácia da saída fixa",90.21,90.208,0.0055,OK,README.md
+README 5,"b2 equal, MACs da saída fixa",19.1,19.1493,0.0505,OK,README.md
+README 5,"b2 equal, acurácia da cascata",90.51,90.514,0.0055,OK,README.md
+README 5,"b2 equal, MACs da cascata",16.4,16.4438,0.0505,OK,README.md
+README 5,"b2 equal, cascata − saída fixa",0.31,0.306,0.0055,OK,README.md
+README 5,"b2 equal, IC inferior",0.03,0.0287,0.0055,OK,README.md
+README 5,"b2 equal, IC superior",0.58,0.5833,0.0055,OK,README.md
+README 5,"b2 linspace, acurácia da saída fixa",90.98,90.982,0.0055,OK,README.md
+README 5,"b2 linspace, MACs da saída fixa",22.1,22.1464,0.0505,OK,README.md
+README 5,"b2 linspace, acurácia da cascata",91.15,91.148,0.0055,OK,README.md
+README 5,"b2 linspace, MACs da cascata",19.1,19.1153,0.0505,OK,README.md
+README 5,"b2 linspace, cascata − saída fixa",0.17,0.166,0.0055,OK,README.md
+README 5,"b2 linspace, IC inferior",-0.15,-0.1483,0.0055,OK,README.md
+README 5,"b2 linspace, IC superior",0.48,0.4803,0.0055,OK,README.md
+README 5,"b3 equal, acurácia da saída fixa",90.7,90.7,0.0055,OK,README.md
+README 5,"b3 equal, MACs da saída fixa",20.5,20.4683,0.0505,OK,README.md
+README 5,"b3 equal, acurácia da cascata",90.7,90.702,0.0055,OK,README.md
+README 5,"b3 equal, MACs da cascata",16.3,16.3128,0.0505,OK,README.md
+README 5,"b3 equal, cascata − saída fixa",0.0,0.002,0.0055,OK,README.md
+README 5,"b3 equal, IC inferior",-0.35,-0.3551,0.0055,OK,README.md
+README 5,"b3 equal, IC superior",0.36,0.3591,0.0055,OK,README.md
+README 5,"b3 linspace, acurácia da saída fixa",91.34,91.34,0.0055,OK,README.md
+README 5,"b3 linspace, MACs da saída fixa",20.5,20.4683,0.0505,OK,README.md
+README 5,"b3 linspace, acurácia da cascata",91.44,91.444,0.0055,OK,README.md
+README 5,"b3 linspace, MACs da cascata",16.6,16.6106,0.0505,OK,README.md
+README 5,"b3 linspace, cascata − saída fixa",0.1,0.104,0.0055,OK,README.md
+README 5,"b3 linspace, IC inferior",-0.12,-0.1203,0.0055,OK,README.md
+README 5,"b3 linspace, IC superior",0.33,0.3283,0.0055,OK,README.md
+README 5,"b3 inv_linspace, acurácia da saída fixa",89.87,89.868,0.0055,OK,README.md
+README 5,"b3 inv_linspace, MACs da saída fixa",20.5,20.4683,0.0505,OK,README.md
+README 5,"b3 inv_linspace, acurácia da cascata",89.69,89.692,0.0055,OK,README.md
+README 5,"b3 inv_linspace, MACs da cascata",15.9,15.8841,0.0505,OK,README.md
+README 5,"b3 inv_linspace, cascata − saída fixa",-0.18,-0.176,0.0055,OK,README.md
+README 5,"b3 inv_linspace, IC inferior",-0.38,-0.3786,0.0055,OK,README.md
+README 5,"b3 inv_linspace, IC superior",0.03,0.0266,0.0055,OK,README.md
+README 5,"b4 equal, acurácia da saída fixa",89.78,89.784,0.0055,OK,README.md
+README 5,"b4 equal, MACs da saída fixa",18.1,18.1266,0.0505,OK,README.md
+README 5,"b4 equal, acurácia da cascata",90.37,90.372,0.0055,OK,README.md
+README 5,"b4 equal, MACs da cascata",15.6,15.6244,0.0505,OK,README.md
+README 5,"b4 equal, cascata − saída fixa",0.59,0.588,0.0055,OK,README.md
+README 5,"b4 equal, IC inferior",0.17,0.1699,0.0055,OK,README.md
+README 5,"b4 equal, IC superior",1.01,1.0061,0.0055,OK,README.md
+README 5,"b4 linspace, acurácia da saída fixa",90.23,90.23,0.0055,OK,README.md
+README 5,"b4 linspace, MACs da saída fixa",18.1,18.1266,0.0505,OK,README.md
+README 5,"b4 linspace, acurácia da cascata",90.88,90.882,0.0055,OK,README.md
+README 5,"b4 linspace, MACs da cascata",16.6,16.6372,0.0505,OK,README.md
+README 5,"b4 linspace, cascata − saída fixa",0.65,0.652,0.0055,OK,README.md
+README 5,"b4 linspace, IC inferior",0.23,0.2292,0.0055,OK,README.md
+README 5,"b4 linspace, IC superior",1.07,1.0748,0.0055,OK,README.md
+README 5,"b5 equal, acurácia da saída fixa",90.33,90.332,0.0055,OK,README.md
+README 5,"b5 equal, MACs da saída fixa",19.1,19.1493,0.0505,OK,README.md
+README 5,"b5 equal, acurácia da cascata",90.61,90.606,0.0055,OK,README.md
+README 5,"b5 equal, MACs da cascata",15.5,15.536,0.0505,OK,README.md
+README 5,"b5 equal, cascata − saída fixa",0.27,0.274,0.0055,OK,README.md
+README 5,"b5 equal, IC inferior",0.1,0.0961,0.0055,OK,README.md
+README 5,"b5 equal, IC superior",0.45,0.4519,0.0055,OK,README.md
+README 5,"b5 linspace, acurácia da saída fixa",90.44,90.442,0.0055,OK,README.md
+README 5,"b5 linspace, MACs da saída fixa",19.1,19.1493,0.0505,OK,README.md
+README 5,"b5 linspace, acurácia da cascata",90.96,90.956,0.0055,OK,README.md
+README 5,"b5 linspace, MACs da cascata",16.1,16.1348,0.0505,OK,README.md
+README 5,"b5 linspace, cascata − saída fixa",0.51,0.514,0.0055,OK,README.md
+README 5,"b5 linspace, IC inferior",0.39,0.3922,0.0055,OK,README.md
+README 5,"b5 linspace, IC superior",0.64,0.6358,0.0055,OK,README.md
+README 5,"v3b, acurácia da saída fixa",93.17,93.174,0.0055,OK,README.md
+README 5,"v3b, MACs da saída fixa",94.4,94.4422,0.0505,OK,README.md
+README 5,"v3b, acurácia da cascata",93.02,93.016,0.0055,OK,README.md
+README 5,"v3b, MACs da cascata",56.5,56.5334,0.0505,OK,README.md
+README 5,"v3b, cascata − saída fixa",-0.16,-0.158,0.0055,OK,README.md
+README 5,"v3b, IC inferior",-0.3,-0.3005,0.0055,OK,README.md
+README 5,"v3b, IC superior",-0.02,-0.0155,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, b2 equal, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"b2 equal, menor época por loss",107.0,107,0.0,OK,README.md
+README 6,"b2 equal, maior época por loss",130.0,130,0.0,OK,README.md
+README 6,"b2 equal, menor época por acurácia",163.0,163,0.0,OK,README.md
+README 6,"b2 equal, maior época por acurácia",176.0,176,0.0,OK,README.md
+README 6,"b2 equal, por acurácia − por loss, média",0.36,0.356,0.0055,OK,README.md
+README 6,"b2 equal, por acurácia − por loss, desvio",0.22,0.2212,0.0055,OK,README.md
+README 6,"b2 equal, última − por acurácia, média",-0.03,-0.032,0.0055,OK,README.md
+README 6,"b2 equal, última − por acurácia, desvio",0.19,0.1946,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, b2 linspace, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"b2 linspace, menor época por loss",24.0,24,0.0,OK,README.md
+README 6,"b2 linspace, maior época por loss",42.0,42,0.0,OK,README.md
+README 6,"b2 linspace, menor época por acurácia",162.0,162,0.0,OK,README.md
+README 6,"b2 linspace, maior época por acurácia",198.0,198,0.0,OK,README.md
+README 6,"b2 linspace, por acurácia − por loss, média",1.34,1.336,0.0055,OK,README.md
+README 6,"b2 linspace, por acurácia − por loss, desvio",0.5,0.5036,0.0055,OK,README.md
+README 6,"b2 linspace, última − por acurácia, média",0.02,0.024,0.0055,OK,README.md
+README 6,"b2 linspace, última − por acurácia, desvio",0.08,0.0841,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, b3 equal, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"b3 equal, menor época por loss",61.0,61,0.0,OK,README.md
+README 6,"b3 equal, maior época por loss",102.0,102,0.0,OK,README.md
+README 6,"b3 equal, menor época por acurácia",162.0,162,0.0,OK,README.md
+README 6,"b3 equal, maior época por acurácia",178.0,178,0.0,OK,README.md
+README 6,"b3 equal, por acurácia − por loss, média",0.56,0.56,0.0055,OK,README.md
+README 6,"b3 equal, por acurácia − por loss, desvio",0.19,0.1922,0.0055,OK,README.md
+README 6,"b3 equal, última − por acurácia, média",0.01,0.006,0.0055,OK,README.md
+README 6,"b3 equal, última − por acurácia, desvio",0.15,0.1498,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, b3 linspace, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"b3 linspace, menor época por loss",29.0,29,0.0,OK,README.md
+README 6,"b3 linspace, maior época por loss",87.0,87,0.0,OK,README.md
+README 6,"b3 linspace, menor época por acurácia",162.0,162,0.0,OK,README.md
+README 6,"b3 linspace, maior época por acurácia",184.0,184,0.0,OK,README.md
+README 6,"b3 linspace, por acurácia − por loss, média",1.45,1.45,0.0055,OK,README.md
+README 6,"b3 linspace, por acurácia − por loss, desvio",0.76,0.7562,0.0055,OK,README.md
+README 6,"b3 linspace, última − por acurácia, média",-0.04,-0.036,0.0055,OK,README.md
+README 6,"b3 linspace, última − por acurácia, desvio",0.07,0.0709,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, b3 inv_linspace, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"b3 inv_linspace, menor época por loss",96.0,96,0.0,OK,README.md
+README 6,"b3 inv_linspace, maior época por loss",150.0,150,0.0,OK,README.md
+README 6,"b3 inv_linspace, menor época por acurácia",120.0,120,0.0,OK,README.md
+README 6,"b3 inv_linspace, maior época por acurácia",176.0,176,0.0,OK,README.md
+README 6,"b3 inv_linspace, por acurácia − por loss, média",0.16,0.164,0.0055,OK,README.md
+README 6,"b3 inv_linspace, por acurácia − por loss, desvio",0.17,0.1677,0.0055,OK,README.md
+README 6,"b3 inv_linspace, última − por acurácia, média",-0.01,-0.01,0.0055,OK,README.md
+README 6,"b3 inv_linspace, última − por acurácia, desvio",0.11,0.1056,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, b4 equal, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"b4 equal, menor época por loss",108.0,108,0.0,OK,README.md
+README 6,"b4 equal, maior época por loss",193.0,193,0.0,OK,README.md
+README 6,"b4 equal, menor época por acurácia",168.0,168,0.0,OK,README.md
+README 6,"b4 equal, maior época por acurácia",199.0,199,0.0,OK,README.md
+README 6,"b4 equal, por acurácia − por loss, média",0.14,0.14,0.0055,OK,README.md
+README 6,"b4 equal, por acurácia − por loss, desvio",0.18,0.1787,0.0055,OK,README.md
+README 6,"b4 equal, última − por acurácia, média",0.07,0.068,0.0055,OK,README.md
+README 6,"b4 equal, última − por acurácia, desvio",0.2,0.1951,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, b4 linspace, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"b4 linspace, menor época por loss",47.0,47,0.0,OK,README.md
+README 6,"b4 linspace, maior época por loss",109.0,109,0.0,OK,README.md
+README 6,"b4 linspace, menor época por acurácia",175.0,175,0.0,OK,README.md
+README 6,"b4 linspace, maior época por acurácia",199.0,199,0.0,OK,README.md
+README 6,"b4 linspace, por acurácia − por loss, média",0.5,0.504,0.0055,OK,README.md
+README 6,"b4 linspace, por acurácia − por loss, desvio",0.22,0.2158,0.0055,OK,README.md
+README 6,"b4 linspace, última − por acurácia, média",0.01,0.008,0.0055,OK,README.md
+README 6,"b4 linspace, última − por acurácia, desvio",0.11,0.113,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, b5 equal, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"b5 equal, menor época por loss",88.0,88,0.0,OK,README.md
+README 6,"b5 equal, maior época por loss",125.0,125,0.0,OK,README.md
+README 6,"b5 equal, menor época por acurácia",155.0,155,0.0,OK,README.md
+README 6,"b5 equal, maior época por acurácia",184.0,184,0.0,OK,README.md
+README 6,"b5 equal, por acurácia − por loss, média",0.46,0.46,0.0055,OK,README.md
+README 6,"b5 equal, por acurácia − por loss, desvio",0.24,0.2438,0.0055,OK,README.md
+README 6,"b5 equal, última − por acurácia, média",-0.04,-0.036,0.0055,OK,README.md
+README 6,"b5 equal, última − por acurácia, desvio",0.13,0.129,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, b5 linspace, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"b5 linspace, menor época por loss",47.0,47,0.0,OK,README.md
+README 6,"b5 linspace, maior época por loss",103.0,103,0.0,OK,README.md
+README 6,"b5 linspace, menor época por acurácia",170.0,170,0.0,OK,README.md
+README 6,"b5 linspace, maior época por acurácia",193.0,193,0.0,OK,README.md
+README 6,"b5 linspace, por acurácia − por loss, média",0.62,0.616,0.0055,OK,README.md
+README 6,"b5 linspace, por acurácia − por loss, desvio",0.16,0.1613,0.0055,OK,README.md
+README 6,"b5 linspace, última − por acurácia, média",0.03,0.032,0.0055,OK,README.md
+README 6,"b5 linspace, última − por acurácia, desvio",0.14,0.1372,0.0055,OK,README.md
+Recálculo dos CSVs,"replicas_selection.csv, v3b, épocas e acurácias",0.0,0.0,0.0011,OK,replicas_selection.csv
+README 6,"v3b, menor época por loss",14.0,14,0.0,OK,README.md
+README 6,"v3b, maior época por loss",20.0,20,0.0,OK,README.md
+README 6,"v3b, menor época por acurácia",150.0,150,0.0,OK,README.md
+README 6,"v3b, maior época por acurácia",189.0,189,0.0,OK,README.md
+README 6,"v3b, por acurácia − por loss, média",2.02,2.02,0.0055,OK,README.md
+README 6,"v3b, por acurácia − por loss, desvio",0.31,0.3085,0.0055,OK,README.md
+README 6,"v3b, última − por acurácia, média",0.05,0.052,0.0055,OK,README.md
+README 6,"v3b, última − por acurácia, desvio",0.08,0.0753,0.0055,OK,README.md
+README 6,"b0, menor época por loss",18.0,18,0.0,OK,README.md
+README 6,"b0, maior época por loss",23.0,23,0.0,OK,README.md
+README 6,"b0, menor época por acurácia",162.0,162,0.0,OK,README.md
+README 6,"b0, maior época por acurácia",200.0,200,0.0,OK,README.md
+README 6,"b0, por acurácia − por loss",2.6,2.598,0.0055,OK,README.md
+README 6,"b0, última − por acurácia",0.02,0.018,0.0055,OK,README.md
+README 6,"última − por acurácia, menor",-0.04,-0.036,0.0055,OK,README.md
+README 6,"última − por acurácia, maior",0.07,0.068,0.0055,OK,README.md
+README 6,"por acurácia − por loss, menor",0.14,0.14,0.0055,OK,README.md
+README 6,"por acurácia − por loss, maior (b0)",2.6,2.598,0.0055,OK,README.md
+README 6,correlação época da loss × ganho,-0.84,-0.8395,0.0055,OK,README.md
+README 6,"mínimo da loss final, treinos em 12 a 27",47.0,47,0.5005,OK,README.md
+README 6,"mínimo da loss final, época mais tardia",49.0,49,0.5005,OK,README.md
+README 6,"figura, época do mínimo",20.0,20,0.5005,OK,README.md
+README 6,"figura, acurácia no mínimo",91.1,91.14,0.0505,OK,README.md
+README 6,"figura, acurácia na época 200",93.4,93.38,0.0505,OK,README.md
+README 6,"figura, aumento da loss em %",31.0,31.2836,0.5005,OK,README.md
+README intro,"configuração escolhida, acurácia",91.48,91.476,0.0055,OK,README.md
+README intro,"b0, acurácia",90.9,90.902,0.0155,OK,README.md
+README intro,"configuração escolhida, % dos MACs",62.0,62.4926,0.5005,OK,README.md
+README intro,"configuração escolhida, na borda",87.9,87.938,0.0505,OK,README.md
+README 2,"primeira saída, equal − linspace, menor",7.2,7.152,0.0505,OK,README.md
+README 2,"primeira saída, equal − linspace, maior",8.7,8.716,0.0505,OK,README.md
+README 2,"saída final, linspace − equal, menor",0.33,0.334,0.0055,OK,README.md
+README 2,"saída final, linspace − equal, maior",0.78,0.776,0.0055,OK,README.md
+README 2,saída final b3 linspace − b0,0.71,0.714,0.025500000000000002,OK,README.md
+README 2,IC inferior,0.16,0.1601,0.025500000000000002,OK,README.md
+README 2,IC superior,1.27,1.2679,0.025500000000000002,OK,README.md
+README 2,saída final b4 equal − b0,-0.42,-0.42,0.025500000000000002,OK,README.md
+README 2,IC inferior,-0.8,-0.7995,0.025500000000000002,OK,README.md
+README 2,IC superior,-0.04,-0.0405,0.025500000000000002,OK,README.md
+README 2,saída final inv_linspace − b0,-1.07,-1.07,0.025500000000000002,OK,README.md
+README 2,"b0 do zero, média",74.32,74.318,0.025500000000000002,OK,README.md
+README 2,"b0 do zero, desvio",0.68,0.6825,0.025500000000000002,OK,README.md
+README 2,b0 − b0 do zero,16.6,16.584,0.07050000000000001,OK,README.md
+README 3,"desvio de T overall, menor",0.02,0.0174,0.0055,OK,README.md
+README 3,"desvio de T overall, maior",0.05,0.0497,0.0055,OK,README.md
+README 3,"T da primeira saída, menor",1.04,1.0367,0.0055,OK,README.md
+README 3,"T da primeira saída, maior",1.18,1.1755,0.0055,OK,README.md
+README 3,"T da última saída antecipada, menor",2.31,2.3091,0.0055,OK,README.md
+README 3,"T da última saída antecipada, maior",2.68,2.6829,0.0055,OK,README.md
+README 3,"T da saída final, menor",2.36,2.3582,0.0055,OK,README.md
+README 3,"T da saída final, maior",2.49,2.4884,0.0055,OK,README.md
+README 3,"T overall, menor",1.55,1.5462,0.0055,OK,README.md
+README 3,"T overall, maior",1.79,1.7904,0.0055,OK,README.md
+README 3,"b5 equal em 0.50, sem calibração",72.6,72.63,0.0505,OK,README.md
+README 3,"b5 equal em 0.50, overall",83.7,83.664,0.0505,OK,README.md
+README 3,"b5 equal em 0.50, MACs sem calibração",7.6,7.5731,0.0505,OK,README.md
+README 3,"b5 equal em 0.50, MACs overall",9.9,9.9476,0.0505,OK,README.md
+README 3,"b2 equal em 0.50, sem calibração",84.2,84.186,0.0505,OK,README.md
+README 3,"b2 equal em 0.50, overall",87.4,87.408,0.0505,OK,README.md
+README 3,"b2 equal em 0.50, MACs sem calibração",10.6,10.5614,0.0505,OK,README.md
+README 3,"b2 equal em 0.50, MACs overall",12.0,11.9844,0.0505,OK,README.md
+README 3,"overall − none, até 16, 18 ou 20 M, menor",-0.12,-0.116,0.0055,OK,README.md
+README 3,"overall − none, até 16, 18 ou 20 M, maior",0.06,0.064,0.0055,OK,README.md
+README 3,"overall − none, até 12 ou 14 M, menor",-0.35,-0.35,0.0055,OK,README.md
+README 3,"overall − none, até 12 ou 14 M, maior",0.39,0.394,0.0055,OK,README.md
+README 3,"branches − none, até 12 a 20 M, menor",-1.71,-1.706,0.0055,OK,README.md
+README 3,"branches − none, até 12 a 20 M, maior",-0.19,-0.19,0.0055,OK,README.md
+README 3,"overall − none, menor",-0.04,-0.04,0.0055,OK,README.md
+README 3,"overall − none, maior",0.06,0.06,0.0055,OK,README.md
+README 3,"overall − none, IC que exclui zero",0,0,0.0,OK,README.md
+README 8,"overall − branches, menor",0.0,-0.002,0.0055,OK,README.md
+README 8,"overall − branches, maior",0.47,0.468,0.0055,OK,README.md
+README 8,"overall − branches, IC acima de zero",7,7,0.0,OK,README.md
+README 8,"overall − branches, IC abaixo de zero",0,0,0.0,OK,README.md
+README 3,"branches, MACs médios da grade",19.4,19.4146,0.0505,OK,README.md
+README 3,"branches, fração na borda da grade",61.8,61.8462,0.0505,OK,README.md
+README 3,"overall, MACs médios da grade",16.6,16.5519,0.0505,OK,README.md
+README 3,"overall, fração na borda da grade",88.2,88.228,0.0505,OK,README.md
+README 3,garantia sem calibração até,0.9,0.9,0.0055,OK,README.md
+README 3,garantia overall até,0.96,0.96,0.0055,OK,README.md
+README 3,garantia branches até,0.99,0.99,0.0055,OK,README.md
+README 3,"overall em 0.97, modelos abaixo",3.0,3,0.5005,OK,README.md
+README 3,sem nuvem em 0.50,5.0,5,0.5005,OK,README.md
+README 3,sem nuvem em 0.55,1.0,1,0.5005,OK,README.md
+README 3,"razão de envio à nuvem, menor",1.9,1.8823,0.0505,OK,README.md
+README 3,"razão de envio à nuvem, maior",9.4,9.3554,0.0505,OK,README.md
+README 3,"acerto na nuvem, menor",37.0,37.2944,0.5005,OK,README.md
+README 3,"acerto na nuvem, maior",80.0,79.7175,0.5005,OK,README.md
+README 3,"ECE saída rasa sem calibração, menor",1.2,1.1798,0.0505,OK,README.md
+README 3,"ECE saída rasa sem calibração, maior",3.2,3.2339,0.0505,OK,README.md
+README 3,"ECE saída rasa overall, menor",9.9,9.9083,0.0505,OK,README.md
+README 3,"ECE saída rasa overall, maior",15.1,15.1353,0.0505,OK,README.md
+README 3,"ECE branches, menor",0.8,0.7851,0.0505,OK,README.md
+README 3,"ECE branches, maior",1.6,1.6384,0.0505,OK,README.md
+README 3,"ECE médio da grade, none",4.9,4.8956,0.0055,OK,README.md
+README 3,"ECE médio da grade, overall",6.74,6.7424,0.0055,OK,README.md
+README 3,"ECE médio da grade, branches",1.16,1.1568,0.0055,OK,README.md
+README 5,"na borda, menor",84.0,84.352,0.5005,OK,README.md
+README 5,"na borda, maior",90.0,89.886,0.5005,OK,README.md
+README 5,"acerto na borda, menor",94.5,94.4996,0.0505,OK,README.md
+README 5,"acerto na borda, maior",96.4,96.3583,0.0505,OK,README.md
+README 5,"custo, menor",58.0,58.3139,0.5005,OK,README.md
+README 5,"custo, maior",72.0,71.749,0.5005,OK,README.md
+README 5,"acerto na nuvem, menor",52.6,52.6214,0.0505,OK,README.md
+README 5,"acerto na nuvem, maior",62.2,62.1543,0.0505,OK,README.md
+README 9,"cascata, acurácia, menor",90.37,90.372,0.0055,OK,README.md
+README 9,"cascata, acurácia, maior",91.44,91.444,0.0055,OK,README.md
+README 5,cascata b3 linspace − b0,0.54,0.542,0.025500000000000002,OK,README.md
+README 5,IC inferior,0.004,0.0036,0.021,OK,README.md
+README 5,IC superior,1.08,1.0804,0.025500000000000002,OK,README.md
+README 5,cascata b4 equal − b0,-0.53,-0.53,0.025500000000000002,OK,README.md
+README 5,IC inferior,-0.88,-0.8843,0.025500000000000002,OK,README.md
+README 5,IC superior,-0.18,-0.1757,0.025500000000000002,OK,README.md
+README 5,cascata inv_linspace − b0,-1.21,-1.21,0.025500000000000002,OK,README.md
+README 9,configurações da grade dentro do ruído contra o b0,6.0,6,0.5005,OK,README.md
+README 5,"b2 linspace, desvio da fração na borda",5.5,5.5445,0.0505,OK,README.md
+README 5,"b2 linspace, limiar mínimo",0.8,0.8,0.0055,OK,README.md
+README 5,"b2 linspace, limiar máximo",0.96,0.96,0.0055,OK,README.md
+README 5,"b2 linspace, 0.80 a 0.96, ganho de acurácia",0.25,0.252,0.0055,OK,README.md
+README 5,"b2 linspace, 0.80 a 0.96, queda na borda",11.6,11.578,0.0505,OK,README.md
+README 5,"ganho de 16 a 20 M, maior fora do b2 linspace",0.28,0.282,0.0055,OK,README.md
+README 5,"ganho de 16 a 20 M, b2 linspace",1.28,1.276,0.0055,OK,README.md
+README 5,"b2 linspace − equal, 14 M",-2.37,-2.37,0.0055,OK,README.md
+README 5,IC inferior,-3.23,-3.2294,0.0055,OK,README.md
+README 5,IC superior,-1.51,-1.5106,0.0055,OK,README.md
+README 5,"b4 linspace − equal, 12 M",-1.25,-1.246,0.0055,OK,README.md
+README 5,"b5 linspace − equal, 12 M",-1.67,-1.672,0.0055,OK,README.md
+README 5,"b3 linspace − equal, 16 M",0.65,0.654,0.0055,OK,README.md
+README 5,IC inferior,0.35,0.35,0.0055,OK,README.md
+README 5,IC superior,0.96,0.958,0.0055,OK,README.md
+README 5,"b4 linspace − equal, 18 M",0.39,0.392,0.0055,OK,README.md
+README 5,"b2 linspace − equal, 18 M",0.34,0.342,0.0055,OK,README.md
+README 5,IC inferior,-0.1,-0.1016,0.0055,OK,README.md
+README 5,IC superior,0.79,0.7856,0.0055,OK,README.md
+README 5,"menor custo do linspace, menor",10.8,10.8064,0.0505,OK,README.md
+README 5,"menor custo do linspace, maior",13.1,13.1061,0.0505,OK,README.md
+README 5,"equal acerta mais com até 14 M (tamanhos, de 4)",4,4,0.0,OK,"README.md, seção 5"
+README 5,"linspace acerta mais com até 16 M (b3, b4 e b5, de 3)",3,3,0.0,OK,"README.md, seção 5"
+README 5,equal acerta mais no b2 com até 16 M,1,1,0.0,OK,"README.md, seção 5"
+README 9,"linspace acerta mais com até 18 M (tamanhos, de 4)",4,4,0.0,OK,"README.md, seção 9"
+README 9,"achado 3, maior vantagem do equal",2.4,2.37,0.0505,OK,README.md
+README 9,"achado 3, maior vantagem do linspace",0.7,0.692,0.0505,OK,README.md
+README 9,"achado 5, inv_linspace − linspace",-1.75,-1.752,0.0055,OK,README.md
+README 5,"cascata mais barata que a saída fixa, menor",8.0,8.2169,0.5005,OK,README.md
+README 5,"cascata mais barata que a saída fixa, maior",40.0,40.1396,0.5005,OK,README.md
+README 5,"cascata − saída fixa, b4 e b5, menor",0.27,0.274,0.0055,OK,README.md
+README 5,"cascata − saída fixa, b4 e b5, maior",0.65,0.652,0.0055,OK,README.md
+README 5,cascata abaixo da saída fixa com IC fora do zero,v3b,v3b,0.0,OK,README.md
+README 8,"cascata − saída fixa, b4 e b5, menor limite inferior",0.1,0.0961,0.0055,OK,README.md
+README 8,"cascata − saída fixa, b4 e b5, maior limite inferior",0.39,0.3922,0.0055,OK,README.md
+README 8,"cascata, b4 e b5, redução de custo, menor",8.0,8.2169,0.5005,OK,README.md
+README 8,"cascata, b4 e b5, redução de custo, maior",19.0,18.8695,0.5005,OK,README.md
+README 5,"cascata − saída fixa, b2 equal",0.31,0.306,0.0055,OK,README.md
+README 8,"cascata − saída fixa, b2 equal, IC inferior",0.03,0.0287,0.0055,OK,README.md
+README 8,"cascata − saída fixa, b2 equal, IC superior",0.58,0.5833,0.0055,OK,README.md
+README 8,"cascata, b2 equal, redução de custo",14.0,14.1287,0.5005,OK,README.md
+README 8,"cascata, b2 linspace e b3, redução de custo, menor",14.0,13.6864,0.5005,OK,README.md
+README 8,"cascata, b2 linspace e b3, redução de custo, maior",22.0,22.3964,0.5005,OK,README.md
+README 8,"cascata − saída fixa, b2 linspace e b3, menor",-0.18,-0.176,0.0055,OK,README.md
+README 8,"cascata − saída fixa, b2 linspace e b3, maior",0.17,0.166,0.0055,OK,README.md
+README 8,"cascata − saída fixa, b2 linspace e b3, IC contém zero",4,4,0.0,OK,README.md
+README 5,"cascata − saída fixa, v3b",-0.16,-0.158,0.0055,OK,README.md
+README 8,"cascata − saída fixa, v3b, IC inferior",-0.3,-0.3005,0.0055,OK,README.md
+README 8,"cascata − saída fixa, v3b, IC superior",-0.02,-0.0155,0.0055,OK,README.md
+README 8,"cascata, v3b, redução de custo",40.0,40.1396,0.5005,OK,README.md
+README 4,"saída mais confiante − saída final, média",-0.03,-0.0302,0.0055,OK,README.md
+README 4,"saída mais confiante melhor que a final, modelos",21.0,21,0.5005,OK,README.md
+README 4,modelos sem limiar que alcança a saída final,14.0,14,0.5005,OK,README.md
+README 4,"desses, acurácia igual do limiar escolhido até 0.99",13.0,13,0.5005,OK,README.md
+README 5,"ganho de 0.85 a 0.90, menor",0.04,0.04,0.0055,OK,README.md
+README 5,"ganho de 0.85 a 0.90, maior",0.15,0.148,0.0055,OK,README.md
+README 5,limiar em 0.85 ou 0.90,21.0,21,0.5005,OK,README.md
+README 5,limiar em 0.75 ou 0.80,9.0,9,0.5005,OK,README.md
+README 5,limiar de 0.95 a 0.97,10.0,10,0.5005,OK,README.md
+README 8,limiar mínimo,0.75,0.75,0.0055,OK,README.md
+README 8,limiar máximo,0.97,0.97,0.0055,OK,README.md
+README 8,limiar mediano,0.9,0.9,0.0055,OK,README.md
+README 8,maior faixa de limiares em uma configuração,0.2,0.2,0.0055,OK,README.md
+README 5,ganho máximo depois de 0.90,0.07,0.074,0.0055,OK,README.md
+README 5,"primeira saída, b3 a b5, menor",0.1,0.132,0.0505,OK,README.md
+README 5,"primeira saída, b3 a b5, maior",5.6,5.58,0.0505,OK,README.md
+README 5,"primeira saída, b2 equal",39.0,38.768,0.5005,OK,README.md
+README 5,"saída mais usada, menor fração",41.0,40.908,0.5005,OK,README.md
+README 5,"saída mais usada, maior fração",72.0,71.64,0.5005,OK,README.md
+README 5,"saída mais usada, menor custo",14.2,14.1882,0.0505,OK,README.md
+README 5,"saída mais usada, maior custo",19.1,19.1493,0.0505,OK,README.md
+README 5,"saída mais usada, menor % da rede",53.0,53.2553,0.5005,OK,README.md
+README 5,"saída mais usada, maior % da rede",72.0,71.8767,0.5005,OK,README.md
+README 5,"b4, segunda saída, menor",30.0,29.778,0.5005,OK,README.md
+README 5,"b4, segunda saída, maior",36.0,36.37,0.5005,OK,README.md
+README 5,"b4, custo da segunda saída",10.8,10.8251,0.0505,OK,README.md
+README 5,"gato na nuvem, menor",12.0,12.2,0.5005,OK,README.md
+README 5,"gato na nuvem, maior",29.0,28.5,0.5005,OK,README.md
+README 5,"gato, acurácia, menor",80.0,80.0,0.0505,OK,README.md
+README 5,"gato, acurácia, maior",81.0,81.0,0.0505,OK,README.md
+README 5,gato é a primeira na nuvem,5.0,5,0.5005,OK,README.md
+README 5,gato é a menor acurácia,5.0,5,0.5005,OK,README.md
+README 5,cachorro em segundo na nuvem,5.0,5,0.5005,OK,README.md
+README 5,cachorro em segundo na acurácia,5.0,5,0.5005,OK,README.md
+README 5,pássaro em terceiro na acurácia,5.0,5,0.5005,OK,README.md
+README 5,pássaro em terceiro na nuvem,4.0,4,0.5005,OK,README.md
+README 5,automóvel é a que menos vai à nuvem,5.0,5,0.5005,OK,README.md
+README 5,caminhão entre as três que menos vão,4.0,4,0.5005,OK,README.md
+README 5,navio entre as três que menos vão,4.0,4,0.5005,OK,README.md
+README 5,"b3 linspace, validação",92.43,92.432,0.0055,OK,README.md
+README 5,"b3 linspace, teste",91.44,91.444,0.0055,OK,README.md
+README 5,"b2 linspace, validação",92.31,92.312,0.0055,OK,README.md
+README 5,"b4 linspace, validação",91.84,91.844,0.0055,OK,README.md
+README 5,"b5 linspace, validação",91.86,91.864,0.0055,OK,README.md
+README 5,"configurações equal, validação, menor",91.23,91.228,0.0055,OK,README.md
+README 5,"configurações equal, validação, maior",91.44,91.44,0.0055,OK,README.md
+README 5,cascata − final na validação em 0.85,-0.03,-0.028,0.0055,OK,README.md
+README 5,cascata − final na validação em 0.90,0.03,0.028,0.0055,OK,README.md
+README 5,"teste em 0.90, MACs",16.6,16.6492,0.0505,OK,README.md
+README 5,"teste em 0.90, menor acerto na borda",96.0,95.9794,0.0505,OK,README.md
+README 5,"teste em 0.90, maior acerto na borda",96.3,96.2594,0.0505,OK,README.md
+README 5,"0.95 − 0.90, acurácia",0.03,0.032,0.0055,OK,README.md
+README 5,nuvem em 0.90,12.1,12.062,0.0505,OK,README.md
+README 5,nuvem em 0.95,16.6,16.554,0.0505,OK,README.md
+README 5,treino 1 escolhe 0.90,0.9,0.9,0.0055,OK,README.md
+README 5,"configuração escolhida, overall − none, IC contém zero",1,1,0.0,OK,README.md
+README 5,"configuração escolhida, overall − branches",0.37,0.368,0.0055,OK,README.md
+README 6,"v3b, acurácia, média",93.02,93.016,0.0055,OK,README.md
+README 6,"v3b, acurácia, desvio",0.42,0.424,0.0055,OK,README.md
+README 6,v3b − b3 equal,2.31,2.314,0.0055,OK,README.md
+README 8,"v3b − b3 equal, desvio",0.19,0.1936,0.0055,OK,README.md
+README 6,IC inferior,2.07,2.0736,0.0055,OK,README.md
+README 6,IC superior,2.55,2.5544,0.0055,OK,README.md
+README 6,"v3b − b3 equal, treinos positivos",5,5,0.0,OK,README.md
+README 6,v3b − b0,2.11,2.114,0.025500000000000002,OK,README.md
+README 6,"v3b ÷ b3 equal, custo",3.48,3.4776,0.0055,OK,README.md
+README 6,"v3b, MACs",56.5,56.5334,0.0505,OK,README.md
+README 6,"b3 equal, MACs",16.3,16.3128,0.0505,OK,README.md
+README 6,"v3b ÷ b0, custo",2.1,2.122,0.0505,OK,README.md
+README 6,"v3b, primeira saída, média",91.98,91.98,0.0055,OK,README.md
+README 6,"v3b, primeira saída, desvio",0.39,0.3893,0.0055,OK,README.md
+README 6,"v3b, MACs da primeira saída",42.8,42.8237,0.0505,OK,README.md
+README 8,"McNemar, testes",100.0,100,0.5005,OK,README.md
+README 8,"McNemar, significativos, overall contra none",0,0,0.0,OK,README.md
+README 8,"McNemar, significativos, overall contra branches",11,11,0.0,OK,README.md
+README 8,"McNemar, menor diferença",0.4,0.4,0.0055,OK,README.md
+README 8,"McNemar, maior diferença",0.92,0.92,0.0055,OK,README.md
+README 8,"b3 linspace − equal, média",0.74,0.742,0.0055,OK,README.md
+README 8,"b3 linspace − equal, desvio",0.21,0.2116,0.0055,OK,README.md
+README 8,"b3 linspace − equal, IC inferior",0.48,0.4793,0.0055,OK,README.md
+README 8,"b3 linspace − equal, IC superior",1.0,1.0047,0.0055,OK,README.md
+README 8,"b3 linspace − equal, treinos positivos",5,5,0.0,OK,README.md
+README 8,"b2 linspace − equal, média",0.63,0.634,0.0055,OK,README.md
+README 8,"b2 linspace − equal, desvio",0.44,0.4423,0.0055,OK,README.md
+README 8,"b2 linspace − equal, IC inferior",0.08,0.0848,0.0055,OK,README.md
+README 8,"b2 linspace − equal, IC superior",1.18,1.1832,0.0055,OK,README.md
+README 8,"b2 linspace − equal, treinos positivos",5,5,0.0,OK,README.md
+README 8,"b4 linspace − equal, média",0.51,0.51,0.0055,OK,README.md
+README 8,"b4 linspace − equal, desvio",0.31,0.3053,0.0055,OK,README.md
+README 8,"b4 linspace − equal, IC inferior",0.13,0.1309,0.0055,OK,README.md
+README 8,"b4 linspace − equal, IC superior",0.89,0.8891,0.0055,OK,README.md
+README 8,"b4 linspace − equal, treinos positivos",5,5,0.0,OK,README.md
+README 8,"b5 linspace − equal, média",0.35,0.35,0.0055,OK,README.md
+README 8,"b5 linspace − equal, desvio",0.37,0.373,0.0055,OK,README.md
+README 8,"b5 linspace − equal, IC inferior",-0.11,-0.1132,0.0055,OK,README.md
+README 8,"b5 linspace − equal, IC superior",0.81,0.8132,0.0055,OK,README.md
+README 8,"b5 linspace − equal, treinos positivos",4,4,0.0,OK,README.md
+README 8,"b3 inv_linspace − equal, média",-1.01,-1.01,0.0055,OK,README.md
+README 8,"b3 inv_linspace − equal, desvio",0.26,0.2552,0.0055,OK,README.md
+README 8,"b3 inv_linspace − equal, IC inferior",-1.33,-1.3269,0.0055,OK,README.md
+README 8,"b3 inv_linspace − equal, IC superior",-0.69,-0.6931,0.0055,OK,README.md
+README 8,"b3 inv_linspace − equal, treinos positivos",0,0,0.0,OK,README.md
+README 8,"b2 linspace − equal, MACs",2.7,2.6715,0.0505,OK,README.md
+README 8,"b4 linspace − equal, MACs",1.0,1.0128,0.0505,OK,README.md
+README 8,b3 − b2 equal,0.19,0.188,0.0055,OK,README.md
+README 8,"b3 − b2 equal, treinos positivos",4,4,0.0,OK,README.md
+README 8,"b3 − b2 equal, IC contém zero",1,1,0.0,OK,README.md
+README 8,b4 − b2 equal,-0.14,-0.142,0.0055,OK,README.md
+README 8,"b4 − b2 equal, treinos positivos",1,1,0.0,OK,README.md
+README 8,"b4 − b2 equal, IC contém zero",1,1,0.0,OK,README.md
+README 8,b5 − b2 equal,0.09,0.092,0.0055,OK,README.md
+README 8,"b5 − b2 equal, treinos positivos",3,3,0.0,OK,README.md
+README 8,"b5 − b2 equal, IC contém zero",1,1,0.0,OK,README.md
+README 8,b0 − b0 do zero,16.58,16.584,0.025500000000000002,OK,README.md
+README 8,desvio,0.13,0.1333,0.025500000000000002,OK,README.md
+README 8,IC inferior,16.42,16.4184,0.025500000000000002,OK,README.md
+README 8,IC superior,16.75,16.7496,0.025500000000000002,OK,README.md
+README 8,"desvio da saída final, menor",0.23,0.2316,0.0055,OK,README.md
+README 8,"desvio da saída final, maior",0.45,0.4469,0.0055,OK,README.md
+README 8,"desvio da cascata, menor",0.18,0.1824,0.0055,OK,README.md
+README 8,"desvio da cascata, maior",0.47,0.4695,0.0055,OK,README.md
+README 8,desvio do b0,0.56,0.5619,0.0155,OK,README.md
+README 8,desvio binomial em 91%,0.29,0.2862,0.0055,OK,README.md
+README 8,"desvio dos MACs, menor",0.7,0.7013,0.0505,OK,README.md
+README 8,"desvio dos MACs, maior",1.5,1.4591,0.0505,OK,README.md
+README 8,"desvio da fração na borda, menor",2.9,2.9478,0.0505,OK,README.md
+README 8,"desvio da fração na borda, maior",5.5,5.5445,0.0505,OK,README.md
+README 8,"limiar 0.90, desvio dos MACs, menor",0.1,0.1148,0.0505,OK,README.md
+README 8,"limiar 0.90, desvio dos MACs, maior",0.3,0.3046,0.0505,OK,README.md
+README 8,"limiar 0.90, desvio da borda, menor",0.4,0.4236,0.0505,OK,README.md
+README 8,"limiar 0.90, desvio da borda, maior",1.0,1.0031,0.0505,OK,README.md
+README 8,"limiar 0.90, desvio da acurácia, menor",0.21,0.2127,0.0055,OK,README.md
+README 8,"limiar 0.90, desvio da acurácia, maior",0.4,0.3958,0.0055,OK,README.md
+README 8,"b3 equal, desvio",0.38,0.3809,0.0055,OK,README.md
+README 8,"b3 linspace, desvio",0.39,0.3864,0.0055,OK,README.md
+README 8,desvio se independentes,0.54,0.5426,0.0055,OK,README.md
+README 8,redução pelo pareamento,2.6,2.5646,0.0505,OK,README.md
+README 8,"redução pelo pareamento, v3b",2.9,2.9443,0.0505,OK,README.md
+README 8,pareamento não reduz o desvio no b2,1,1,0.0,OK,README.md
+README 10,modelos abaixo da saída final,34.0,34,0.5005,OK,README.md
+README 10,"cascata − final, 50 modelos, média",-0.08,-0.0782,0.0055,OK,README.md
+README 10,IC inferior,-0.13,-0.1282,0.0055,OK,README.md
+README 10,IC superior,-0.03,-0.0282,0.0055,OK,README.md
+README 10,em imagens,7.8,7.82,0.07050000000000001,OK,README.md
+README 10,configuração escolhida − final,-0.14,-0.14,0.0055,OK,README.md
+README 10,IC inferior,-0.23,-0.2256,0.0055,OK,README.md
+README 10,IC superior,-0.05,-0.0544,0.0055,OK,README.md
+README 10,abaixo da final em todos os treinos,5,5,0.0,OK,README.md
+README 10,"fração na borda em 0.90, menor",86.9,86.94,0.0505,OK,README.md
+README 10,"fração na borda em 0.90, maior",88.8,88.8,0.0505,OK,README.md
+README 10,"b2 linspace, variação da borda",13.0,12.64,0.5005,OK,README.md
+README 8,"cascata b3 linspace − b0, treinos positivos",4,4,0.0,OK,README.md
+README 8,"cascata b4 equal − b0, treinos positivos",0,0,0.0,OK,README.md
+README 10,"piloto, primeira saída, equal",1.8,1.79,0.0505,OK,README.md
+README 10,"piloto, primeira saída, linspace",3.2,3.19,0.0505,OK,README.md
+README 10,"piloto, saída final, equal",0.4,0.39,0.0505,OK,README.md
+README 10,"piloto, saída final, linspace",0.6,0.59,0.0505,OK,README.md
+README 11,"tempo por treino, média por configuração, menor (min)",38.0,38.0,0.5005,OK,README.md
+README 11,"tempo por treino, média por configuração, maior (min)",57.0,56.8,0.5005,OK,README.md
+README 11,tempo total de treino (h),44.0,43.8833,0.5005,OK,README.md
+Recálculo dos CSVs,per_class.csv,100,100,0.006,OK,"100 células, maior diferença 0.0000"
+Modelo,"b2, formato na saída 1",32x8x8,32x8x8,0.0,OK,payload.csv
+Modelo,"b2, formato na saída 2",96x4x4,96x4x4,0.0,OK,payload.csv
+Modelo,"b2, thop = Conv2d + Linear + BatchNorm (M)",26.64192,26.6419,0.02,OK,contagem por hooks
+Modelo,"b2, posições",5 13,5 13,0.0,OK,README.md
+Modelo,"b3, formato na saída 1",24x16x16,24x16x16,0.0,OK,payload.csv
+Modelo,"b3, formato na saída 2",64x4x4,64x4x4,0.0,OK,payload.csv
+Modelo,"b3, formato na saída 3",160x2x2,160x2x2,0.0,OK,payload.csv
+Modelo,"b3, thop = Conv2d + Linear + BatchNorm (M)",26.64192,26.6419,0.02,OK,contagem por hooks
+Modelo,"b3, posições",3 10 14,3 10 14,0.0,OK,README.md
+Modelo,"b4, formato na saída 1",24x16x16,24x16x16,0.0,OK,payload.csv
+Modelo,"b4, formato na saída 2",32x8x8,32x8x8,0.0,OK,payload.csv
+Modelo,"b4, formato na saída 3",96x4x4,96x4x4,0.0,OK,payload.csv
+Modelo,"b4, formato na saída 4",160x2x2,160x2x2,0.0,OK,payload.csv
+Modelo,"b4, thop = Conv2d + Linear + BatchNorm (M)",26.64192,26.6419,0.02,OK,contagem por hooks
+Modelo,"b4, posições",3 6 12 15,3 6 12 15,0.0,OK,README.md
+Modelo,"b5, formato na saída 1",24x16x16,24x16x16,0.0,OK,payload.csv
+Modelo,"b5, formato na saída 2",32x8x8,32x8x8,0.0,OK,payload.csv
+Modelo,"b5, formato na saída 3",64x4x4,64x4x4,0.0,OK,payload.csv
+Modelo,"b5, formato na saída 4",96x4x4,96x4x4,0.0,OK,payload.csv
+Modelo,"b5, formato na saída 5",160x2x2,160x2x2,0.0,OK,payload.csv
+Modelo,"b5, thop = Conv2d + Linear + BatchNorm (M)",26.64192,26.6419,0.02,OK,contagem por hooks
+Modelo,"b5, posições",2 5 10 13 16,2 5 10 13 16,0.0,OK,README.md
+Modelo,"v3b, formato na saída 1",96x8x8,96x8x8,0.0,OK,payload.csv
+Modelo,"v3b, formato na saída 2",160x8x8,160x8x8,0.0,OK,payload.csv
+Modelo,"v3b, formato na saída 3",320x8x8,320x8x8,0.0,OK,payload.csv
+Modelo,"v3b, thop = Conv2d + Linear + BatchNorm (M)",151.561728,151.5617,0.02,OK,contagem por hooks
+Modelo,"v3b, posições",13 16 17,13 16 17,0.0,OK,README.md
+Modelo,"padrão, b2, posições pela regra i/(N+1) dos MACs",5 13,5 13,0.0,OK,contagem por hooks
+Modelo,"padrão, b3, posições pela regra i/(N+1) dos MACs",3 10 14,3 10 14,0.0,OK,contagem por hooks
+Modelo,"padrão, b4, posições pela regra i/(N+1) dos MACs",3 6 12 15,3 6 12 15,0.0,OK,contagem por hooks
+Modelo,"padrão, b5, posições pela regra i/(N+1) dos MACs",2 5 10 13 16,2 5 10 13 16,0.0,OK,contagem por hooks
+README 1,blocos finais com mapa 2×2,5.0,5,0.5005,OK,README.md
+Modelo,"v3b, b3, posições pela regra i/(N+1) dos MACs",13 16 17,13 16 17,0.0,OK,contagem por hooks
+README 1,parâmetros do b0 (M),2.24,2.2367,0.0055,OK,README.md
+README 1,pesos em float32 (MB),8.5,8.5323,0.0505,OK,README.md
+README 1,cabeças do b2 (k),1.6,1.556,0.0505,OK,README.md
+README 1,cabeças do b5 (k),4.6,4.562,0.0505,OK,README.md
+README 1,maior ativação (KB),384.0,384.0,0.5005,OK,README.md
+README 1,PNG médio de 1000 imagens (KB),2.2,2.2118,0.0505,OK,README.md
+README 1,imagem crua (KB),3.0,3.0,0.0505,OK,README.md
+README 1,custo do backbone da v3b (M),151.6,151.5617,0.1005,OK,README.md
+README 1,custo do b0 (M),26.6,26.6419,0.0505,OK,README.md
+README 1,mapa final do b3,1280x2x2,1280x2x2,0.0,OK,README.md
+README 1,mapa final da v3b,1280x8x8,1280x8x8,0.0,OK,README.md
+README 6,"v3b, mapa enviado, menor (KB)",24.0,24.0,0.5005,OK,README.md
+README 6,"v3b, mapa enviado, maior (KB)",80.0,80.0,0.5005,OK,README.md
+README 1,formato no corte do bloco 2,24x16x16,24x16x16,0.0,OK,README.md
+README 1,"bloco 2, float32",24.0,24.0,0.5005,OK,README.md
+README 1,"bloco 2, float16",12.0,12.0,0.5505,OK,README.md
+README 1,"bloco 2, int8",6.0,6.0,0.5505,OK,README.md
+README 1,formato no corte do bloco 5,32x8x8,32x8x8,0.0,OK,README.md
+README 1,"bloco 5, float32",8.0,8.0,0.5005,OK,README.md
+README 1,"bloco 5, float16",4.0,4.0,0.5505,OK,README.md
+README 1,"bloco 5, int8",2.0,2.0,0.5505,OK,README.md
+README 1,formato no corte do bloco 10,64x4x4,64x4x4,0.0,OK,README.md
+README 1,"bloco 10, float32",4.0,4.0,0.5005,OK,README.md
+README 1,"bloco 10, float16",2.0,2.0,0.5505,OK,README.md
+README 1,"bloco 10, int8",1.0,1.0,0.5505,OK,README.md
+README 1,formato no corte do bloco 12,96x4x4,96x4x4,0.0,OK,README.md
+README 1,"bloco 12, float32",6.0,6.0,0.5005,OK,README.md
+README 1,"bloco 12, float16",3.0,3.0,0.5505,OK,README.md
+README 1,"bloco 12, int8",1.5,1.5,0.1005,OK,README.md
+README 1,formato no corte do bloco 14,160x2x2,160x2x2,0.0,OK,README.md
+README 1,"bloco 14, float32",2.5,2.5,0.0505,OK,README.md
+README 1,"bloco 14, float16",1.25,1.25,0.0555,OK,README.md
+README 1,"bloco 14, int8",0.6,0.62,0.1005,OK,README.md
+README 1,"cortes rasos ÷ imagem crua, menor",2.7,2.6667,0.0505,OK,README.md
+README 1,"cortes rasos ÷ imagem crua, maior",8.0,8.0,0.5005,OK,README.md
+README 1,"cortes rasos ÷ PNG, menor",3.6,3.617,0.0505,OK,README.md
+README 1,"cortes rasos ÷ PNG, maior",11.0,10.851,0.5005,OK,README.md
+Calibração,T da saída final minimiza a NLL (maior diferença em T),0.0,0.0003,0.05,OK,temperaturas_convergidas.csv
+Calibração,T overall minimiza a NLL (maior diferença em T),0.0,0.0004,0.05,OK,temperaturas_convergidas.csv
+Calibração,"LBFGS com busca em linha chega ao mínimo, em todas as saídas (maior diferença em T)",0.0,0.0005,0.01,OK,temperaturas_convergidas.csv

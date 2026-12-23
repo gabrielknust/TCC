@@ -1,0 +1,529 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{mathptmx,helvet}
+\usepackage[varqu,varl]{zi4}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{array,booktabs,longtable,tabularx,ragged2e,multirow,makecell}
+\usepackage{graphicx,xcolor,float}
+\usepackage{listings,enumitem,microtype,url}
+\usepackage[labelsep=endash,font=small,labelfont=bf,justification=raggedright,singlelinecheck=false,skip=4pt]{caption}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdfusetitle]{hyperref}
+
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{03A3}{\ensuremath{\Sigma}}
+\DeclareUnicodeCharacter{00F7}{\ensuremath{\div}}
+\DeclareUnicodeCharacter{221A}{\ensuremath{\surd}}
+
+\hypersetup{pdftitle={Verificação dos resultados},pdfauthor={Gabriel Knust}}
+\setlist{nosep,leftmargin=1.4em,topsep=3pt,itemsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.12}
+\urlstyle{tt}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\fonte}[1]{\par\vspace{2pt}{\raggedright\footnotesize Fonte: #1\par}}
+\newcommand{\arq}[1]{\path{#1}}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,breaklines=true,frame=single,rulecolor=\color{gray!50},xleftmargin=3pt,xrightmargin=3pt,framesep=4pt,aboveskip=6pt,belowskip=6pt,showstringspaces=false,
+literate={á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1 {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {õ}{{\~o}}1 {ô}{{\^o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1 {−}{{-}}1 {Á}{{\'A}}1}
+
+\begin{document}
+\shorthandoff{"}
+
+\begin{center}
+{\LARGE\bfseries Verificação dos resultados\par}
+\vspace{4pt}
+{\large MobileNetV2 com saídas antecipadas em CIFAR-10 para inferência entre borda e nuvem\par}
+\vspace{6pt}
+{\small Gabriel Knust. Orientador: Prof. Dr. Roberto Gonçalves Pacheco. UFF, Rio das Ostras.\par}
+{\small Documento de trabalho, preparado com Claude Code em @@data@@. Não é texto do TCC.\par}
+{\small Base: \arq{README.md}, \arq{results_v5/} e \arq{saved_model_v5/}, commit @@commit@@.\par}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!6,colframe=gray!45,boxrule=0.4pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt,title={\bfseries Resumo da verificação},coltitle=black,colbacktitle=gray!18]
+\small
+Os resultados foram recalculados a partir dos logits e dos checkpoints, com código separado do que gerou os CSVs. Foram @@n_total@@ conferências, das quais @@n_ok@@ concordam com o README e os CSVs e @@n_div@@ divergem. As divergências correspondem a cinco pontos (seção 4.2).
+\begin{itemize}
+\item \textbf{Confirmado.} A configuração escolhida (b3, \texttt{linspace}, \texttt{overall}, limiar 0,90) acerta @@ch_acc@@\% no teste, gasta @@ch_pct@@\% dos MACs do b0 e resolve @@ch_edge@@\% das amostras nas saídas antecipadas, na média de 5 treinos.
+\item \textbf{Problema encontrado.} O ajuste da temperatura termina antes do mínimo da NLL. Na saída final do b3 \texttt{linspace}, a temperatura gravada é @@tf_g@@ e a que minimiza a NLL é @@tf_o@@. Com a calibração \texttt{overall}, usada nos resultados principais, o efeito é pequeno. Com a calibração \texttt{branches}, ele muda as conclusões. No orçamento de 16 M MACs, a acurácia fica @@br_drop@@ pp abaixo da obtida com as temperaturas gravadas (seção 4.3).
+\item \textbf{Força da evidência.} A configuração escolhida acerta @@ch_vs_b0@@ pp a mais que o b0 na média, com IC95\% de @@ch_vs_b0_ci@@ pp. O intervalo contém zero, então a superioridade em acurácia não está demonstrada. A Tabela~\ref{tab:forca} classifica as demais comparações.
+\end{itemize}
+A seção 2 descreve o que foi usado, a 3 traz os resultados, a 4 traz a verificação, a 5 traz as ferramentas para repeti-la e a 6 liga cada achado aos arquivos que o sustentam.
+\end{tcolorbox}
+
+\small
+Abreviações: pp, pontos percentuais; MACs, operações de multiplicação e acumulação, contadas com a biblioteca \texttt{thop}; IC95\%, intervalo de confiança de 95\%; NLL, log-verossimilhança negativa; ECE, erro de calibração esperado. Os CSVs usam ponto decimal, e este documento usa vírgula.
+\normalsize
+
+\section{Objeto do estudo}
+
+O projeto avalia uma MobileNetV2 com classificadores intermediários, treinada em CIFAR-10. Na inferência, cada amostra percorre a rede até o primeiro classificador cuja confiança atinge um limiar (\texttt{p\_tar}), um arranjo chamado aqui de cascata. Na proposta, as saídas antecipadas rodam em um dispositivo de borda, e a saída final, em um servidor na nuvem, acionado quando nenhuma saída antecipada atinge o limiar.
+
+Todas as medições deste documento foram feitas em uma única máquina, e o custo é medido em MACs. A execução com borda e nuvem em máquinas separadas (seção 7 do README) não foi medida.
+
+Os modelos são identificados por bN, em que N é o número de saídas antecipadas. O b0 é a mesma rede sem saídas antecipadas, com a mesma receita de treino.
+
+\clearpage
+\section{O que foi usado}
+
+{\small
+\begin{longtable}{@{}L{2.8cm}L{8.0cm}L{4.35cm}@{}}
+\caption{Dados, modelo, treino e avaliação}\label{tab:usado}\\
+\toprule
+Item & Valor & Onde conferir\\
+\midrule
+\endfirsthead
+\toprule
+Item & Valor & Onde conferir\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+@@tab_usado@@
+\end{longtable}}
+\vspace{-14pt}
+\fonte{elaboração própria, a partir do código e dos metadados dos checkpoints. Os comandos para reproduzir tudo estão na seção 13 do README.}
+
+A execução completa soma 60 treinos: 10 configurações com saídas antecipadas (8 da grade b2 a b5, mais b3 \texttt{inv\_linspace} e v3b), o b0 e o b0 sem os pesos do ImageNet, com 5 treinos cada. Os resultados usam o modelo da última época.
+
+\section{Resultados obtidos}
+
+\subsection{Acurácia por saída}
+
+Cada saída é avaliada sozinha nas 10 mil imagens de teste, sem cascata.
+
+\begin{table}[H]
+\centering
+\caption{Acurácia por saída no teste, em \%, média e desvio padrão de 5 treinos}\label{tab:saidas}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Modelo & Saída 1 & Saída 2 & Saída 3 & Saída 4 & Saída 5 & Final\\
+\midrule
+@@tab_saidas@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria, a partir de \arq{results_v5/replicas_exits.csv} e \arq{results_v5/replicas_baseline.csv}.}
+\end{table}
+
+Com \texttt{equal}, a primeira saída acerta de @@eq_s1_lo@@ a @@eq_s1_hi@@ pp a mais que com \texttt{linspace}. Com \texttt{linspace}, a saída final acerta de @@li_f_lo@@ a @@li_f_hi@@ pp a mais que com \texttt{equal}. O b0 treinado sem os pesos do ImageNet acerta @@b0z@@\%, @@b0z_d@@ pp abaixo do b0.
+
+\subsection{Ponto de operação}
+
+O ponto de operação é o menor limiar cuja acurácia em \texttt{val\_select} não fica abaixo da saída final do próprio modelo. Se nenhum limiar chega lá, vale o de maior acurácia na validação e, no empate, o menor. O teste é avaliado só nesse ponto.
+
+\begin{table}[H]
+\centering
+\caption{Cascata no ponto de operação, calibração \texttt{overall}, média e desvio padrão de 5 treinos}\label{tab:ops}
+\footnotesize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Modelo & Limiar & \makecell{Acurácia\\(\%)} & \makecell{MACs\\(M)} & \makecell{\% do\\b0} & \makecell{Na borda\\(\%)} & \makecell{Acerto na\\borda (\%)} & \makecell{Acerto na\\nuvem (\%)}\\
+\midrule
+@@tab_ops@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria, a partir de \arq{results_v5/replicas_operating_points.csv}.}
+\end{table}
+
+As oito configurações da grade acertam de @@g_acc_lo@@\% a @@g_acc_hi@@\%, contra @@b0_acc@@\% do b0, e gastam de @@g_pct_lo@@\% a @@g_pct_hi@@\% do custo dele. Elas resolvem de @@g_edge_lo@@\% a @@g_edge_hi@@\% das amostras nas saídas antecipadas, com acerto de @@g_ae_lo@@\% a @@g_ae_hi@@\% nessas amostras. Nas amostras enviadas à nuvem, o acerto vai de @@g_ac_lo@@\% a @@g_ac_hi@@\%.
+
+\begin{figure}[H]
+\centering
+\caption{Acurácia e custo da cascata para cada limiar}\label{fig:tradeoff}
+\includegraphics[width=\linewidth]{../../plots/tradeoff_acc_vs_macs.png}
+\fonte{elaboração própria, a partir de \arq{results_v5/replicas_curves.csv}.}
+\end{figure}
+
+\subsection{Configuração escolhida}
+
+A configuração escolhida é o b3 com pesos \texttt{linspace}, calibração \texttt{overall} e limiar 0,90. Na validação, ela tem a maior acurácia da grade no ponto de operação (@@val_b3l@@\%). O limiar vem da regra do ponto de operação aplicada à média dos 5 treinos em \texttt{val\_select}. Em 0,85, a cascata fica @@val_085@@ pp em relação à saída final, e em 0,90, @@val_090@@ pp.
+
+\begin{table}[H]
+\centering
+\caption{Configuração escolhida por treino, no teste, com limiar 0,90}\label{tab:escolhida}
+\footnotesize
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+Treino & \makecell{Acurácia\\(\%)} & \makecell{MACs\\(M)} & \makecell{\% do\\b0} & \makecell{Na borda\\(\%)} & \makecell{Acerto na\\borda (\%)} & \makecell{Saída final\\sozinha (\%)} & \makecell{b0\\(\%)}\\
+\midrule
+@@tab_escolhida@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria, a partir de \arq{results_v5/verificacao/configuracao_escolhida.csv}.}
+\end{table}
+
+Em média, @@ch_s1@@\% das amostras saem na primeira saída, @@ch_s2@@\% na segunda, @@ch_s3@@\% na terceira e @@ch_s4@@\% vão à nuvem. No teste, a cascata fica abaixo da própria saída final nos 5 treinos, @@ch_vs_final@@ pp na média (IC95\% de @@ch_vs_final_ci@@ pp), embora fique acima dela na validação.
+
+\subsection{Comparações e força da evidência}
+
+A Tabela~\ref{tab:forca} reúne as comparações de acurácia. Cada diferença é pareada por treino, e a coluna seguinte traz o IC95\% entre treinos, por \textit{t} com 4 graus de liberdade. As colunas restantes aplicam os critérios da seção 5.5.
+
+\begin{table}[H]
+\centering
+\caption{Comparações de acurácia no teste e força da evidência}\label{tab:forca}
+\footnotesize
+\begin{tabular}{@{}lccccc l@{}}
+\toprule
+Comparação & \makecell{Diferença\\(pp)} & \makecell{IC95\% entre\\treinos} & \makecell{Mesmo\\sinal} & \makecell{\textit{p} de\\Holm} & \makecell{IC95\% com a\\amostra de teste} & Força\\
+\midrule
+@@tab_forca@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria, a partir de \arq{results_v5/verificacao/forca_evidencia.csv}.}
+\end{table}
+
+\subsection{Comparação no mesmo custo}
+
+Para cada orçamento de MACs, toma-se a maior acurácia da cascata entre os limiares que cabem nele. A Tabela~\ref{tab:orcamento} mostra a diferença entre \texttt{linspace} e \texttt{equal}, com calibração \texttt{overall}. O \texttt{equal} acerta mais nos orçamentos baixos, e o \texttt{linspace}, nos altos. Das @@orc_total@@ células da tabela, @@orc_n@@ têm intervalo que exclui zero.
+
+\begin{table}[H]
+\centering
+\caption{\texttt{linspace} menos \texttt{equal} por orçamento de MACs, em pp, com IC95\%}\label{tab:orcamento}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Modelo & até 12 M & até 14 M & até 16 M & até 18 M\\
+\midrule
+@@tab_orcamento@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria, a partir de \arq{results_v5/verificacao/orcamento_validacao.csv}. Em negrito, intervalos que excluem zero. Célula vazia indica que nem todos os treinos operam naquele custo.}
+\end{table}
+
+Essa tabela escolhe o limiar olhando o teste. Refeita com o limiar escolhido na validação, ela mantém as mesmas células com intervalo que exclui zero, com os mesmos sinais.
+
+A Tabela~\ref{tab:fixa} compara a cascata, no ponto de operação, com a saída fixa mais barata que custa pelo menos o mesmo que ela, em cada treino.
+
+\begin{table}[H]
+\centering
+\caption{Cascata contra saída fixa, média de 5 treinos}\label{tab:fixa}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Modelo & \makecell{Saída fixa\\(\%; M MACs)} & \makecell{Cascata\\(\%; M MACs)} & \makecell{Cascata $-$ fixa\\(pp)} & IC95\% & \makecell{Custo a\\menos (\%)}\\
+\midrule
+@@tab_fixa@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria, a partir de \arq{results_v5/replicas_fixed_exit.csv}.}
+\end{table}
+
+\subsection{Calibração, com as temperaturas gravadas}
+
+Os números desta subseção usam as temperaturas gravadas nos checkpoints, e a seção 4.3 mostra como eles mudam quando a temperatura chega ao mínimo da NLL. No ponto de operação, a diferença entre \texttt{overall} e \texttt{none} fica entre @@ov_none_lo@@ e @@ov_none_hi@@ pp nas 10 configurações, com todos os intervalos contendo zero. O acerto das amostras resolvidas na borda fica acima do limiar nos 40 modelos da grade até @@lim_none@@ sem calibração, até @@lim_ov_g@@ com \texttt{overall} e até @@lim_br_g@@ com \texttt{branches}. No teste de McNemar entre modos de calibração do mesmo modelo, 1 de 100 testes é significativo depois da correção de Holm.
+
+\subsection{Demais resultados}
+
+\begin{itemize}
+\item \textbf{Variante com mais resolução (v3b).} Com stride 1 nos blocos 7 e 14, a cascata acerta @@v3b_acc@@\%, @@v3b_d@@ pp a mais que o b3 \texttt{equal} (IC95\% de @@v3b_ci@@), a @@v3b_x@@ vezes o custo.
+\item \textbf{Escolha do modelo de cada treino.} A última época empata com a melhor época por acurácia (de @@sel_la_lo@@ a @@sel_la_hi@@ pp na saída final). Escolher pela menor loss de validação perde de @@sel_al_lo@@ a @@sel_al_hi@@ pp. A loss da saída final atinge o mínimo entre as épocas 12 e 27 em 47 de 50 treinos.
+\item \textbf{Por classe (b3 \texttt{linspace}).} Gato e cachorro são as classes que mais vão à nuvem e as de menor acurácia nos 5 treinos. Automóvel é a que menos vai à nuvem.
+\item \textbf{Variação entre treinos.} O desvio padrão da acurácia fica entre @@sd_lo@@ e @@sd_hi@@ pp na cascata da grade. Com 10 mil imagens e acurácia de 91\%, a incerteza binomial da medida é de 0,29 pp.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Tamanho do mapa de características enviado à nuvem, por ponto de corte}\label{tab:payload}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Corte depois do bloco & Formato & float32 (KB) & float16 (KB) & int8 (KB)\\
+\midrule
+@@tab_payload@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria, a partir de \arq{results_v5/payload.csv}. A imagem tem @@img_raw@@ KB crua e @@img_png@@ KB em PNG, na média de 1000 imagens de teste.}
+\end{table}
+
+\subsection{Limitações declaradas}
+
+\begin{itemize}
+\item Um único conjunto de dados, em $32 \times 32$, com a MobileNetV2 adaptada.
+\item O custo é medido em MACs, e o valor somado cobre borda e nuvem como se rodassem na mesma máquina.
+\item Cinco treinos por configuração. Diferenças abaixo de cerca de 0,4 pp ficam dentro da variação entre treinos e da incerteza do teste.
+\item O limiar escolhido por treino varia de 0,80 a 0,97 dentro de uma mesma configuração, e a fração na borda varia até @@edge_var@@ pp (b2 \texttt{linspace}). Com o limiar fixo em 0,90, a configuração escolhida vai de @@edge_lo@@\% a @@edge_hi@@\%.
+\item A regra do ponto de operação olha a validação, e no teste a cascata fica um pouco abaixo da saída final. Nos 50 modelos com \texttt{overall}, ela fica abaixo em @@lim_below@@, com diferença média de @@lim_mean@@ pp, ou @@lim_img@@ das 10 mil imagens.
+\item Esta receita enfraquece a primeira saída em relação à anterior. Num piloto com o b3 no treino 1, a primeira saída perdeu @@pil_s1e@@ pp com \texttt{equal} e @@pil_s1l@@ pp com \texttt{linspace}, e a saída final ganhou @@pil_fe@@ e @@pil_fl@@ pp.
+\item A v3b foi avaliada só no b3 com \texttt{equal}, e o \texttt{inv\_linspace}, só no b3. O b0 do zero usa a receita de ajuste fino.
+\item O ECE por saída é medido em todas as imagens de teste, inclusive as que não chegariam àquela saída na cascata.
+\end{itemize}
+
+\section{Resultado da verificação}
+
+\subsection{Método e totais}
+
+O script \arq{src/verify_results.py} não importa \arq{src/stats.py} nem \arq{src/replicas.py}. Ele reimplementa a cascata, a escolha do limiar, o ECE e a estatística, recalcula os resultados a partir dos logits, passa os 60 checkpoints finais pelas imagens e compara tudo com os CSVs e com os números do README, lidos do próprio arquivo.
+
+\begin{table}[H]
+\centering
+\caption{Totais da verificação por bloco}\label{tab:blocos}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{3.0cm}Yccc@{}}
+\toprule
+Bloco & O que confere & \makecell{Confe-\\rências} & \makecell{Concor-\\dam} & \makecell{Diver-\\gem}\\
+\midrule
+@@tab_blocos@@
+\bottomrule
+\end{tabularx}
+\fonte{elaboração própria, a partir de \arq{results_v5/verificacao/verificacao.csv}. @@n_celulas@@ células de CSV foram comparadas no bloco de recálculo, e cada arquivo conta como uma conferência.}
+\end{table}
+
+\subsection{Divergências}
+
+\begin{table}[H]
+\centering
+\caption{Pontos em que o README diverge dos dados}\label{tab:div}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{5.2cm}YL{3.4cm}@{}}
+\toprule
+O que o README diz & O que os dados mostram & Consequência\\
+\midrule
+@@tab_div@@
+\bottomrule
+\end{tabularx}
+\fonte{elaboração própria, a partir de \arq{results_v5/verificacao/verificacao.csv}.}
+\end{table}
+
+\subsection{Convergência da calibração}
+
+O ajuste usa LBFGS com taxa de aprendizado 0,01 e 50 iterações, partindo de $T = 1{,}5$ (\arq{src/calibrate.py}). Com essa taxa, cada iteração percorre só uma fração do passo proposto, e o otimizador termina antes do mínimo. O framework do orientador usa os mesmos valores (\arq{early_exit_dnn_analysis/experiments/exp_prob_inference_edge_calib_mbdi_full.ipynb}). A busca por seção áurea em \texttt{val\_calib} encontra o valor de $T$ que minimiza a NLL, e a Figura~\ref{fig:nll} e a Tabela~\ref{tab:temps} mostram a distância até ele.
+
+\begin{figure}[H]
+\centering
+\caption{NLL em função da temperatura, b3 \texttt{linspace}, treino 1, em \texttt{val\_calib}}\label{fig:nll}
+\includegraphics[width=0.86\linewidth]{figuras/convergencia_temperatura.png}
+\fonte{elaboração própria, a partir de \arq{results_v5/verificacao/curva_nll.csv}.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Temperatura gravada e temperatura que minimiza a NLL, b3 \texttt{linspace}, média de 5 treinos}\label{tab:temps}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & Saída 1 & Saída 2 & Saída 3 & Final & \texttt{overall}\\
+\midrule
+@@tab_temps@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria, a partir de \arq{results_v5/verificacao/temperaturas_convergidas.csv}.}
+\end{table}
+
+A Tabela~\ref{tab:sens} refaz o ponto de operação com cada conjunto de temperaturas, sem novo treino.
+
+\begin{table}[H]
+\centering
+\caption{Sensibilidade à temperatura, média dos 40 modelos da grade}\label{tab:sens}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Calibração & \multicolumn{3}{c}{ECE no teste (\%)} & Garantia & \multicolumn{3}{c}{Ponto de operação} & Até 16 M\\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}
+ & 1ª saída & Final & Média & até & \makecell{Acurácia\\(\%)} & \makecell{MACs\\(M)} & \makecell{Borda\\(\%)} & \makecell{Acurácia\\(\%)}\\
+\midrule
+@@tab_sens@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria, a partir de \arq{results_v5/verificacao/sensibilidade_calibracao.csv} e \arq{curvas_calibracao.csv}. A coluna ``Garantia'' indica o maior limiar até o qual o acerto na borda fica acima do limiar em todos os modelos, sem interrupção a partir de 0,50.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{\texttt{overall}.} A temperatura gravada e a ótima dão a mesma acurácia média no ponto de operação, e o b3 \texttt{linspace} passa de @@ch_ov_g@@\% para @@ch_ov_o@@\%. A garantia do limiar vai de @@lim_ov_g@@ para @@lim_ov_o@@.
+\item \textbf{\texttt{branches}.} Com as temperaturas ótimas, o ECE médio cai de @@ece_b_g@@\% para @@ece_b_o@@\%, a fração na borda cai de @@edge_b_g@@\% para @@edge_b_o@@\%, os MACs sobem de @@macs_b_g@@ para @@macs_b_o@@ M, a acurácia cai de @@acc_b_g@@\% para @@acc_b_o@@\% e a garantia vai até @@lim_br_o@@. A frase do README de que esse modo não muda a acurácia da cascata deixa de valer.
+\item \textbf{ECE com temperatura única.} Mesmo com a temperatura ótima, \texttt{overall} deixa o ECE médio em @@ece_o_o@@\%, acima dos @@ece_none@@\% sem calibração, porque a mesma temperatura reduz a confiança das saídas rasas, que já são bem calibradas.
+\end{itemize}
+
+Há dois caminhos para o texto do TCC, e a escolha cabe ao autor com o orientador. O primeiro é corrigir o ajuste, trocando o otimizador em \texttt{fit\_temperature} por \texttt{LBFGS(lr=1.0, max\_iter=50, line\_search\_fn="strong\_wolfe")}, que chega ao mínimo em todas as saídas dos 50 modelos (diferença abaixo de 0,01 em $T$), e refazer calibração, inferência e consolidação, sem novo treino. O segundo é manter os valores atuais, declarar que o ajuste replica os parâmetros do framework de referência e não converge, e tratar \texttt{branches} com essa ressalva. As frases sobre calibração da seção 3 e do achado 8 do README, e a do resumo da monografia, dependem dessa escolha.
+
+\subsection{Outras observações}
+
+\begin{itemize}
+\item \textbf{O que o \texttt{thop} conta como MAC.} Os @@thop_b0@@ M do b0 incluem @@bn_b0@@ M atribuídos a BatchNorm, contados como 4 operações por elemento. Só com convoluções e camadas lineares, o b0 custa @@conv_b0@@ M, e o b3 \texttt{linspace} no ponto de operação passa de @@rel_thop@@\% para @@rel_conv@@\% do b0. A contagem sem BatchNorm é a comparável aos 300 M do artigo da MobileNetV2, para entrada de $224 \times 224$.
+\item \textbf{Custo das cabeças anteriores.} O custo acumulado soma o bloco até a saída e a cabeça daquela saída, sem as cabeças das saídas anteriores. Essa parcela é de no máximo @@heads_max@@ M no b5, abaixo de 0,2\% do total.
+\item \textbf{Precisão dos logits.} Os logits gravados usam float16. Na comparação com uma nova passagem pelos checkpoints, a maior diferença é de @@cust_logit@@ em logit, @@cust_acc@@ pp em acurácia por saída e @@cust_flips@@ predições em @@cust_total@@. Parte disso vem do TF32, formato de precisão reduzida que o PyTorch permite por padrão em convoluções nessa GPU (\texttt{torch.backends.cudnn.allow\_tf32}). Com ele ligado, mudar o tamanho do lote muda os logits em até @@tf_on@@, e com ele desligado, em até @@tf_off@@.
+\item \textbf{Validação acima do teste.} A saída final acerta de @@gap_s_lo@@ a @@gap_s_hi@@ pp a mais em \texttt{val\_select} que no teste, e de @@gap_c_lo@@ a @@gap_c_hi@@ pp a mais em \texttt{val\_calib}, que não participa de nenhuma escolha nos modelos da última época. Os índices das divisões são disjuntos, e a fração de imagens com vizinho próximo no treino é a mesma nos três conjuntos (@@dup_s@@\%, @@dup_c@@\% e @@dup_t@@\%, com distância L2 abaixo de 5). Esses dados não indicam vazamento, e a causa da diferença não foi identificada.
+\item \textbf{Reuso do teste.} A receita passou por cinco gerações (v1 a v5), comparadas no mesmo conjunto de teste, e o piloto da v5 também olhou o teste (\arq{src/pilot.py}). Os intervalos deste documento não levam isso em conta.
+\end{itemize}
+
+\section{Ferramentas de avaliação}
+
+\subsection{Verificação automática}
+
+Repete toda a verificação sem treinar. Leva menos de 10 minutos com GPU, a única forma em que foi testada, e exige \arq{saved_model_v5/} e \arq{results_v5/preds/} locais. Não altera checkpoints nem os CSVs existentes.
+
+\begin{lstlisting}[language=bash]
+uv run python -m src.verify_results
+\end{lstlisting}
+
+O terminal mostra os totais por bloco e cada divergência. Os arquivos ficam em \arq{results_v5/verificacao/}:
+
+\begin{table}[H]
+\centering
+\caption{Arquivos gerados pela verificação}\label{tab:saidascsv}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{5.4cm}Y@{}}
+\toprule
+Arquivo & Conteúdo\\
+\midrule
+\arq{verificacao.csv} & Cada conferência, com bloco, item, valor esperado, valor obtido, tolerância, status e fonte\\
+\arq{forca_evidencia.csv} & Tabela~\ref{tab:forca}\\
+\arq{temperaturas_convergidas.csv} & Temperatura gravada, ótima e obtida com busca em linha, por modelo\\
+\arq{sensibilidade_calibracao.csv}, \arq{curvas_calibracao.csv} & Pontos de operação e curvas com cada conjunto de temperaturas\\
+\arq{configuracao_escolhida.csv} & Tabela~\ref{tab:escolhida}\\
+\arq{orcamento_validacao.csv} & Comparação por orçamento, com limiar escolhido no teste e na validação\\
+\arq{macs_independente.csv}, \arq{custo_relativo.csv} & MACs por contagem própria, com e sem BatchNorm\\
+\arq{custodia_logits.csv}, \arq{ruido_numerico.csv} & Logits gravados contra nova passagem, e efeito do TF32\\
+\arq{validacao_vs_teste.csv}, \arq{quase_duplicatas.csv} & Diferença entre validação e teste, e vizinhos próximos no treino\\
+\bottomrule
+\end{tabularx}
+\fonte{elaboração própria.}
+\end{table}
+
+\subsection{Conferência mínima}
+
+O arquivo \arq{src/verify_minimal.py} recalcula a configuração escolhida em poucas linhas, só com NumPy e os logits gravados. Ele serve para acompanhar o cálculo passo a passo, sem depender do resto do código.
+
+\lstinputlisting[language=Python]{../../src/verify_minimal.py}
+
+Resultado esperado, em \texttt{uv run python -m src.verify\_minimal}:
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+@@saida_minima@@
+\end{lstlisting}
+\end{minipage}
+
+\subsection{Comparação de qualquer par}
+
+O arquivo \arq{src/compare_configs.py} compara duas configurações treino a treino e imprime as medidas da Tabela~\ref{tab:forca}. Os nomes aceitos são os da Tabela~\ref{tab:ops} e \texttt{"b0 do zero"}. As opções \texttt{-{}-modo} e \texttt{-{}-limiar} mudam a calibração e fixam o limiar.
+
+\begin{lstlisting}[language=bash]
+uv run python -m src.compare_configs "b3 linspace" "b3 equal"
+uv run python -m src.compare_configs "b3 linspace" b0 --limiar 0.90
+uv run python -m src.compare_configs "b4 equal" "b5 equal" --modo none
+\end{lstlisting}
+
+Saída do comando \verb|uv run python -m src.compare_configs "b3 linspace" b0|:
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+@@saida_par@@
+\end{lstlisting}
+\end{minipage}
+
+\subsection{Cálculo manual do intervalo de confiança}
+
+O cálculo pode ser refeito em uma planilha, com a comparação entre a cascata do b3 \texttt{linspace} e o b0. As acurácias vêm de \arq{results_v5/stats_operating_points.csv} (\texttt{mode} igual a \texttt{overall}) e de \arq{results_v5/replicas_baseline.csv} (\texttt{selecao} igual a \texttt{last}).
+
+\begin{table}[H]
+\centering
+\caption{Exemplo de comparação pareada: cascata b3 \texttt{linspace} menos b0}\label{tab:exemplo}
+\footnotesize
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Treino & Cascata (\%) & b0 (\%) & Diferença $d$ (pp)\\
+\midrule
+@@tab_exemplo@@
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria.}
+\end{table}
+
+\begin{enumerate}
+\item Média das diferenças: $\bar{d}$ = @@ex_mean@@ pp.
+\item Desvio padrão amostral das diferenças: $s$ = @@ex_sd@@ pp.
+\item Meia largura do intervalo: $t_{0{,}975;\,4} \cdot s / \sqrt{5}$ = 2,776 × @@ex_sd@@ ÷ 2,236 = @@ex_half@@ pp.
+\item Intervalo: de @@ex_lo@@ a @@ex_hi@@ pp, igual ao de \arq{results_v5/replicas_comparisons.csv}, na linha ``b3 linspace: cascata − b0''.
+\end{enumerate}
+
+\subsection{Critérios de força da evidência}
+
+Um intervalo que exclui zero é necessário e não basta. Ele considera só a variação entre treinos, com o conjunto de teste fixo, e cada comparação é tratada isoladamente. Os critérios abaixo acrescentam esses dois efeitos.
+
+\begin{table}[H]
+\centering
+\caption{Critérios usados na Tabela~\ref{tab:forca}}\label{tab:criterios}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Força & Condição\\
+\midrule
+Forte & IC95\% entre treinos e IC95\% com a amostra de teste excluem zero, \textit{p} de Holm abaixo de 0,05 e os 5 treinos com o mesmo sinal\\
+Moderada & IC95\% entre treinos exclui zero, e o IC95\% com a amostra de teste exclui zero ou o \textit{p} de Holm fica abaixo de 0,05\\
+Fraca & Só o IC95\% entre treinos exclui zero\\
+Sem diferença demonstrada & O IC95\% entre treinos contém zero\\
+\bottomrule
+\end{tabularx}
+\fonte{elaboração própria.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{IC95\% com a amostra de teste.} Soma, em quadratura, a meia largura entre treinos e $1{,}96$ vezes o erro padrão entre imagens da diferença por imagem, calculada na média dos 5 treinos.
+\item \textbf{\textit{p} de Holm.} O valor \textit{p} vem do teste \textit{t} pareado com 4 graus de liberdade e é corrigido pelo método de Holm entre as @@n_forca@@ comparações da tabela.
+\item \textbf{Mesmo sinal.} Com 5 treinos, o menor \textit{p} bilateral possível do teste dos sinais é 0,0625. O sinal é um indício de consistência e não substitui o intervalo.
+\item \textbf{``Sem diferença demonstrada'' é diferente de ``iguais''.} A leitura correta vem dos limites do intervalo. Na configuração escolhida contra o b0, o limite inferior com a amostra de teste é de @@ch_low_total@@ pp, o que limita a perda de acurácia que os dados admitem.
+\end{itemize}
+
+\subsection{Repetição de um treino}
+
+Os checkpoints verificados vêm dos treinos de outubro. Para testar se a receita se repete fora desses 5 treinos, é possível treinar um sexto modelo, com semente e divisão inéditas. O comando abaixo não foi executado nesta verificação e leva cerca de @@tempo_treino@@ minutos.
+
+\begin{lstlisting}[language=bash]
+N_BRANCHES=3 LOSS_WEIGHTS_LIST=linspace VARIANT=r6 TRAIN_SEED=6 SPLIT_SEED=47 \
+    SAVE_DIR=saved_model_verificacao uv run python -m src.train
+\end{lstlisting}
+
+O log termina com a acurácia no teste de cada modelo. A linha ``seleção: last'' deve trazer a saída final dentro do intervalo de predição dos 5 treinos, de @@pred_lo@@\% a @@pred_hi@@\% (média $\pm\, t_{0{,}975;\,4} \cdot s \cdot \sqrt{1 + 1/5}$).
+
+\subsection{Perguntas para avaliar cada achado}
+
+\begin{enumerate}
+\item O número vem do teste ou da validação? A escolha feita a partir dele olhou o teste?
+\item A diferença supera a variação entre treinos e os 0,29 pp de incerteza do conjunto de teste?
+\item O intervalo continua excluindo zero ao incluir a amostra de teste e a correção para muitas comparações?
+\item Os 5 treinos concordam no sinal? Algum treino sozinho responde pela diferença?
+\item Uma ausência de diferença foi lida como igualdade? O que os limites do intervalo admitem?
+\item O resultado depende de um parâmetro ajustado? Ele muda com outro limiar ou outra temperatura?
+\item O custo citado é o da cascata inteira ou o da borda? ``Na borda'' inclui saídas profundas, que custam até @@deep_pct@@\% da rede no b5.
+\item O achado vale para outro conjunto de dados, outra resolução ou tempo de execução, ou só para MACs em CIFAR-10?
+\end{enumerate}
+
+\section{Evidências por achado}
+
+Os arquivos abaixo ficam em \arq{results_v5/}, salvo indicação. A terceira coluna traz o arquivo e o que procurar nele. Os números da tabela também foram conferidos em \arq{results_v5/verificacao/verificacao.csv}.
+
+{\footnotesize
+\begin{longtable}{@{}L{2.7cm}L{3.6cm}L{4.75cm}L{3.68cm}@{}}
+\caption{Achados, números e onde conferir}\label{tab:evidencias}\\
+\toprule
+Achado & Números & Arquivo; linha ou filtro & Força e ressalva\\
+\midrule
+\endfirsthead
+\toprule
+Achado & Números & Arquivo; linha ou filtro & Força e ressalva\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+@@tab_evidencias@@
+\end{longtable}}
+\vspace{-14pt}
+\fonte{elaboração própria.}
+
+\section{O que esta verificação não cobre}
+
+\begin{itemize}
+\item \textbf{Independência.} O script foi escrito pela mesma ferramenta que escreveu as análises. Ele usa código separado e cada resultado passa por uma segunda implementação, o que detecta erros de execução e de transcrição. Um erro de concepção comum às duas pode passar despercebido. A leitura de \arq{src/verify_minimal.py}, o cálculo manual da seção 5.4 e uma revisão por outra pessoa reduzem esse risco.
+\item \textbf{Treinos.} A verificação parte dos checkpoints gravados e não refaz o treino. Os metadados e os logs atestam a receita declarada.
+\item \textbf{Frases qualitativas.} O script confere números. Interpretações do README, como as causas atribuídas aos resultados, não são verificadas e ficam para a análise do autor.
+\item \textbf{Seção 7 do README.} Tempo, latência e rede real não foram medidos.
+\item \textbf{Fontes externas.} Os pesos do ImageNet e o CIFAR-10 vêm do \texttt{torchvision}. Só os rótulos e as divisões foram conferidos.
+\end{itemize}
+
+\end{document}
