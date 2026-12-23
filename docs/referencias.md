@@ -15,7 +15,7 @@ dissertação. As seções citadas são as do README atual.
 | 6, Qual modelo de cada treino usar | Guo et al., 2017 | "...e depois sobe enquanto a acurácia ainda melhora: é o overfitting de NLL descrito por Guo et al." |
 | 8, Análise estatística | Dietterich, 1998 | "O teste de McNemar compara dois classificadores nas mesmas imagens e controla a amostragem do teste, mas não o sorteio do treino (Dietterich, 1998)." |
 | 9, Resumo dos achados | BranchyNet | achado 4: "Mais peso nas saídas rasas (BranchyNet) piora a cascata" |
-| 10, Limitações | Ma et al., 2018 (ShuffleNet V2) | "O custo é medido em MACs, não em tempo, e MACs preveem mal a latência de convoluções depthwise como as da MobileNet (Ma et al., 2018)." |
+| 10, Limitações | Ma et al., 2018 (ShuffleNet V2) | "MACs preveem mal a latência de convoluções depthwise como as da MobileNet (Ma et al., 2018)." |
 
 ## Comparação com a literatura
 
