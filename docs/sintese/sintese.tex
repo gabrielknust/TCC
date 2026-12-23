@@ -1,0 +1,179 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[varqu,varl,scaled=1.06]{zi4}
+\usepackage[a4paper,left=2.3cm,right=2.3cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{00B1}{\ensuremath{\pm}}
+
+\hypersetup{pdftitle={Redes neurais profundas com saídas antecipadas para inferência entre borda e nuvem}}
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\clubpenalty=10000
+\widowpenalty=10000
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\secao}[1]{\par\vspace{8pt}{\large\bfseries #1\par}\nopagebreak\vspace{1pt}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\cab}[1]{\multicolumn{1}{>{\raggedleft\arraybackslash}p{1.75cm}}{#1}}
+
+\begin{document}
+\raggedright
+
+{\LARGE\bfseries Redes neurais profundas com saídas antecipadas para inferência entre borda e nuvem\par}
+\vspace{3pt}
+
+\secao{Objetivo}
+
+Redes neurais profundas costumam exigir mais computação do que um dispositivo de borda oferece, e enviar todas as imagens a um servidor na nuvem custa tempo de comunicação e banda. Em uma rede com saídas antecipadas, classificadores inseridos em camadas intermediárias permitem responder na borda as imagens fáceis e enviar à nuvem só as difíceis. O projeto avaliou se essa abordagem mantém a acurácia da mesma rede sem saídas antecipadas gastando menos computação, e como o número de saídas, os pesos das saídas no treinamento, a calibração da confiança e o limiar de decisão afetam esse resultado.
+
+\secao{Modelo e treinamento}
+
+Foi utilizada a rede MobileNetV2 modificada para classificar imagens do dataset CIFAR-10 e com saídas antecipadas. Foram utilizados os pesos pré-treinados no ImageNet e uma adaptação no stride da primeira convolução para que a rede pudesse processar imagens de 32 $\times$ 32 ao invés das 224 $\times$ 224 originais.
+
+Foram treinados modelos com 2, 3, 4 e 5 saídas antecipadas além da saída final, chamados de b2 a b5. Cada saída antecipada foi composta por BatchNorm, pooling global e uma camada linear para as 10 classes, e as posições foram definidas para que as saídas ficassem igualmente espaçadas em custo computacional, medido em MACs, o número de operações de multiplicação e soma. A mesma rede sem saídas antecipadas, o b0, foi treinada da mesma forma e usada como referência.
+
+As 50 mil imagens de treino do CIFAR-10 foram divididas em 40 mil para o treinamento, 5 mil para a escolha do limiar de confiança e 5 mil para a calibração, e a avaliação usou as 10 mil imagens do conjunto de teste. A função de perda foi a soma ponderada da entropia cruzada de todas as saídas, com pesos iguais (\code{equal}) ou crescentes com a profundidade (\code{linspace}), e o b3 também foi treinado com pesos decrescentes (\code{inv\_linspace}). O treinamento teve duas fases, a primeira só com as camadas novas (saídas antecipadas, classificador final e primeira convolução) e a segunda com a rede inteira.
+
+Cada configuração foi treinada 5 vezes, com sementes e divisões de dados diferentes. Depois da escolha da configuração, o b3 \code{linspace} e o b0 foram treinados mais 29 vezes, com sementes novas. Os resultados usam o modelo da última época. Como a taxa de aprendizado cai até zero, as últimas épocas quase não mudam o modelo, e o da época de maior acurácia média na validação acertou praticamente o mesmo na saída final, com diferença de −0,04 a +0,07 pontos percentuais (pp). Escolher a época pela menor loss de validação seria pior. Essa loss atinge o mínimo cedo e depois sobe, porque a rede fica cada vez mais confiante, inclusive nos erros, enquanto a acurácia ainda melhora. O modelo escolhido pela loss acertou de 0,14 a 2,60 pp menos na saída final.
+
+\secao{Calibração e inferência}
+
+A confiança de cada saída foi medida pela maior probabilidade do softmax. É essa confiança que decide se a imagem para na saída, então ela deveria refletir a chance de acerto. Das imagens com confiança de 0,9, por exemplo, cerca de 90\% deveriam estar certas. Redes profundas costumam ser confiantes demais, e a calibração serve para corrigir isso. Para a calibração, foi utilizado temperature scaling, com a temperatura ajustada até o mínimo da log-verossimilhança negativa (NLL), e foram comparados três modos: sem calibração (\code{none}), com uma temperatura para todas as saídas (\code{overall}) e com uma temperatura por saída (\code{branches}). O ajuste usou busca em linha porque, sem ela e com lr de 0,01, ele parava antes do mínimo.
+
+Na inferência em cascata, cada imagem terminou na primeira saída cuja confiança atingiu o limiar \code{p\_tar}. As imagens que não atingiram o limiar em nenhuma saída seguiram até a saída final e receberam a classe da saída de maior confiança entre todas, incluindo a final. O custo foi medido pela média de MACs por imagem, que conta a computação, mas não o tempo de execução, a energia nem o tempo de rede.
+
+O limiar controla a troca entre acurácia e custo. Com um limiar baixo, a maioria das imagens sai cedo, e a rede gasta pouco, mas erra mais. Com um limiar alto, mais imagens seguem adiante, e a rede gasta mais e acerta mais. Cada um dos 14 limiares testados produz, então, um par de acurácia e custo, e para comparar configurações é preciso fixar um deles. O limiar escolhido, com a acurácia e o custo que ele produz, é o que aqui se chama de ponto de operação.
+
+A regra de escolha segue o objetivo do projeto, que é gastar menos sem perder acurácia. Em cada treino, o ponto de operação foi o menor limiar com o qual a cascata acertou, na validação, pelo menos o mesmo que a própria rede com todas as imagens indo até a saída final. Entre os limiares que não perdem acurácia, o menor é o mais barato. Se nenhum limiar chegou lá, ficou o de maior acurácia. No primeiro treino do b3 \code{linspace}, por exemplo, a saída final acertou 93,40\% da validação, e a cascata acertou 93,36\% com \code{p\_tar} 0,85 e 93,44\% com 0,90, então o ponto de operação foi 0,90. O limiar foi escolhido só com a validação, e o teste foi medido apenas nele, porque escolher o melhor dos 14 limiares olhando o teste inflaria o resultado.
+
+O treino k de todas as configurações usou a mesma semente e a mesma divisão de dados, então duas configurações foram comparadas pelas 5 diferenças treino a treino. A média dessas diferenças vem acompanhada de um intervalo de confiança de 95\% (IC95\%), calculado pela distribuição t, que indica a faixa em que a diferença verdadeira provavelmente está. Uma diferença foi considerada confirmada quando esse intervalo não inclui zero, ou seja, quando ela é grande demais, diante da variação entre os treinos, para ser atribuída ao acaso. Os intervalos não foram corrigidos para comparações múltiplas, então, entre as dezenas de comparações feitas, uma confirmação com o intervalo encostado em zero pode ter acontecido por acaso. Os parâmetros do treinamento e da calibração estão na tabela abaixo.
+
+\vspace{2pt}
+{\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Y@{}}
+\toprule
+Otimizador & Adam, com weight decay de 0,00005 \\
+Fase 1 & 5 épocas, taxa de aprendizado de 0,001 \\
+Fase 2 & até a época 200, sem parada antecipada, taxa de aprendizado de 0,0001 com decaimento em cosseno até zero \\
+Lote & 128 imagens \\
+Aumento de dados & corte aleatório com padding de 4 e espelhamento horizontal \\
+Normalização & estatísticas do ImageNet \\
+Pesos da perda & \code{equal}, 1 em todas as saídas; \code{linspace}, de 0,15 na primeira saída a 1 na final; \code{inv\_linspace}, de 1 na primeira saída a 0,15 na final \\
+Posição das saídas & blocos 5 e 13 no b2; 3, 10 e 14 no b3; 3, 6, 12 e 15 no b4; 2, 5, 10, 13 e 16 no b5 \\
+Ajuste da temperatura & L-BFGS, valor inicial de 1,5, lr de 1, busca em linha \code{strong\_wolfe}, até 50 iterações \\
+Limiares & de 0,50 a 0,95 em passos de 0,05, mais 0,96, 0,97, 0,98 e 0,99 \\
+\bottomrule
+\end{tabularx}
+}
+
+\secao{Resultados}
+
+A rede com saídas antecipadas manteve a acurácia do b0 com bem menos computação. A configuração escolhida, o b3 com pesos \code{linspace}, calibração \code{overall} (temperatura média de 1,67) e \code{p\_tar} 0,90, acertou 91,48\% das imagens de teste com 16,6 M MACs por imagem, na média dos 5 treinos. O b0 acertou 90,90\% com 26,6 M, ou seja, a cascata gastou 62\% do custo do b0 para obter uma acurácia semelhante. Ela resolveu 87,9\% das imagens nas saídas antecipadas, com 96,1\% de acerto. As outras 12,1\% seguiram até a saída final com 58,1\% de acerto.
+
+A tabela abaixo detalha as saídas do b3, em média de 5 treinos. O mapa é o que seria enviado à nuvem se a rede fosse dividida depois daquela saída. As colunas de acurácia avaliam cada saída sozinha, em todas as imagens de teste, e as duas últimas mostram onde a cascata da configuração escolhida resolveu as imagens.
+
+\vspace{2pt}
+{\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Acurácia da saída sozinha (\%)} & \multicolumn{2}{c@{}}{Cascata escolhida} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-8}
+Saída & \cab{MACs acumulados (M)} & \cab{Mapa em float16 (KB)} & \cab{\code{equal}} & \cab{\code{linspace}} & \multicolumn{1}{>{\raggedleft\arraybackslash}p{2.1cm}}{\code{inv\_linspace}} & \cab{Imagens resolvidas (\%)} & \cab{Acerto nessas imagens (\%)} \\
+\midrule
+1 (bloco 3) & 7,4 & 12 & 67,20 & 58,60 & 69,71 & 0,3 & 92,0 \\
+2 (bloco 10) & 14,2 & 2 & 88,92 & 89,14 & 88,48 & 72,1 & 97,8 \\
+3 (bloco 14) & 20,5 & 1,25 & 90,70 & 91,34 & 89,87 & 15,6 & 87,9 \\
+final & 26,6 & & 90,84 & 91,62 & 89,83 & 12,1 & 58,1 \\
+\bottomrule
+\end{tabular*}
+}
+
+\vspace{3pt}
+A maior parte das imagens, 72,1\%, parou na segunda saída, com 97,8\% de acerto e um custo de 14,2 M MACs, pouco mais da metade do da rede inteira. A primeira saída, que acertou só 58,6\% sozinha, quase nunca atingiu o limiar. As imagens que seguiram até a saída final se concentraram nas classes em que a rede mais erra. A figura abaixo mostra, para cada classe, a fração das imagens enviada à nuvem e o acerto da cascata.
+
+\vspace{1pt}
+\includegraphics[width=\linewidth]{classes.pdf}
+
+{\footnotesize b3 \code{linspace} com calibração \code{overall} e \code{p\_tar} 0,90, média de 5 treinos.\par}
+
+Nos 5 treinos, a cascata acertou 0,57 pp a mais que o b0, mas o IC95\% foi de −0,02 a +1,16 pp e incluiu zero. Além disso, esses treinos foram usados para escolher a configuração, o que favorece a escolhida. Por isso, o b3 \code{linspace} e o b0 foram treinados mais 29 vezes, com sementes novas, e o limiar de 0,90, a calibração \code{overall} e o critério de comparação foram fixados antes de analisar os resultados desses treinos. O critério foi de não inferioridade: a cascata não poderia perder mais que 0,3 pp para o b0, ou seja, o limite inferior do IC95\% deveria ficar acima de −0,3 pp. Com o desvio padrão das diferenças nos 5 treinos, de 0,48 pp, 29 pares dão 90\% de chance de confirmar a não inferioridade se as duas redes acertarem o mesmo.
+
+Nos 29 treinos novos, a cascata acertou 91,19\% com 16,8 M MACs, 63\% do custo do b0, e o b0 acertou 90,83\%. A diferença foi de +0,36 pp, com IC95\% de +0,20 a +0,52, e a cascata acertou mais em 25 dos 29 treinos. O intervalo ficou acima de −0,3 e também de zero, então a cascata não só manteve a acurácia do b0 como acertou mais. Como todos os treinos usam o mesmo conjunto de teste, parte da incerteza vem das imagens e não diminui com mais treinos, mas, reamostrando também as imagens, o IC95\% foi de +0,13 a +0,61 e continuou acima de zero. A diferença ficou menor que nos 5 primeiros treinos, como se esperava, já que eles foram usados na escolha. Nessa configuração, o ganho veio da rede treinada com saídas antecipadas, e não da cascata em si: a saída final do b3 sozinha acertou 0,40 pp a mais que o b0 (IC95\% de +0,26 a +0,55), e a cascata acertou praticamente o mesmo que ela, com 63\% do custo.
+
+A regra do ponto de operação faz a cascata acertar pelo menos o mesmo que a saída final na validação, mas isso não se repetiu exatamente no teste. Na configuração escolhida, a cascata ficou 0,03 pp acima da própria saída final na validação e 0,14 pp abaixo no teste (IC95\% de −0,23 a −0,05). Essa diferença veio das imagens que chegaram ao fim da rede. Em 42\% delas, a saída mais confiante foi uma antecipada, e a classe veio dela. Com a classe da saída final nessas imagens, a cascata teria acertado 91,63\%, praticamente o mesmo que a saída final, com ganho de 0,13 a 0,18 pp em cada treino. Na validação, porém, as duas regras acertaram praticamente o mesmo, e, na média das 9 configurações, a diferença foi quase zero também no teste. A regra foi definida antes dos treinos e foi mantida, porque trocá-la por causa do resultado no teste seria escolher olhando o teste. Nos 29 treinos novos, a cascata ficou 0,04 pp abaixo da saída final (IC95\% de −0,10 a +0,01), e a outra regra teria mudado a acurácia em só 0,02 pp.
+
+O b3 \code{linspace} foi escolhido por ter a maior acurácia no ponto de operação na validação, 92,43\%. No teste, ele também ficou em primeiro, com 91,44\%. Além disso, se a rede for dividida entre borda e nuvem depois do bloco 10 ou do 14, onde ficam a segunda e a terceira saídas do b3, o mapa de features enviado à nuvem é menor que a própria imagem em PNG (2 e 1,25 KB em float16, contra 2,2 KB). Para essa configuração foi fixado um limiar único, porque na prática a rede opera com um só limiar, e não com um por treino. Ele foi obtido com a mesma regra do ponto de operação, aplicada à acurácia média dos 5 treinos na validação, e deu 0,90.
+
+A tabela abaixo compara todas as configurações com calibração \code{overall}, em média e desvio padrão de 5 treinos. As linhas de cima usam o ponto de operação de cada treino, e a em negrito usa o limiar fixo em 0,90 da configuração escolhida. As duas últimas são dos 29 treinos novos.
+
+\vspace{2pt}
+{\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Configuração & \cab{Acurácia (\%)} & \cab{MACs (M)} & \cab{Custo em \% do b0} & \cab{Na borda (\%)} & \cab{Acerto na borda (\%)} & \cab{Acerto na nuvem (\%)} \\
+\midrule
+b0 & 90,90 ± 0,56 & 26,6 & 100 & 0 & & \\
+b2 \code{equal} & 90,51 ± 0,27 & 16,4 ± 1,1 & 62 & 87,8 ± 3,4 & 95,1 & 57,0 \\
+b2 \code{linspace} & 91,15 ± 0,30 & 19,1 ± 1,3 & 72 & 84,4 ± 5,5 & 96,4 & 62,2 \\
+b3 \code{equal} & 90,70 ± 0,38 & 16,3 ± 1,1 & 61 & 87,0 ± 4,9 & 95,5 & 57,1 \\
+b3 \code{linspace} & 91,44 ± 0,39 & 16,6 ± 0,7 & 62 & 88,0 ± 3,7 & 95,9 & 58,1 \\
+b3 \code{inv\_linspace} & 89,69 ± 0,38 & 15,9 ± 1,2 & 60 & 86,7 ± 5,6 & 94,9 & 54,2 \\
+b4 \code{equal} & 90,37 ± 0,47 & 15,6 ± 1,5 & 59 & 89,7 ± 4,4 & 94,5 & 52,9 \\
+b4 \code{linspace} & 90,88 ± 0,39 & 16,6 ± 1,2 & 62 & 89,3 ± 4,3 & 95,1 & 54,1 \\
+b5 \code{equal} & 90,61 ± 0,18 & 15,5 ± 0,9 & 58 & 89,9 ± 2,9 & 94,8 & 52,6 \\
+b5 \code{linspace} & 90,96 ± 0,38 & 16,1 ± 1,2 & 61 & 89,6 ± 4,2 & 95,1 & 53,6 \\
+\midrule
+\textbf{b3 \code{linspace} em 0,90} & \textbf{91,48 ± 0,40} & \textbf{16,6 ± 0,2} & \textbf{62} & \textbf{87,9 ± 0,7} & \textbf{96,1} & \textbf{58,1} \\
+\midrule
+b0 & 90,83 ± 0,49 & 26,6 & 100 & 0 & & \\
+b3 \code{linspace} em 0,90 & 91,19 ± 0,33 & 16,8 ± 0,1 & 63 & 87,3 ± 0,8 & 96,0 & 58,0 \\
+\bottomrule
+\end{tabular*}
+}
+
+\vspace{3pt}
+Em 6 das 8 configurações com pesos \code{equal} e \code{linspace}, a cascata acertou o mesmo que o b0 com 58\% a 72\% do custo. As exceções foram o b3 \code{linspace}, discutido acima, e o b4 \code{equal}, 0,53 pp abaixo do b0 (IC95\% de −0,88 a −0,18). Com pesos \code{equal}, o número de saídas não mudou a acurácia. Já dar mais peso às saídas rasas (\code{inv\_linspace}) deixou a cascata 1,21 pp abaixo do b0 e 1,01 pp abaixo de \code{equal}. Entre \code{equal} e \code{linspace}, a melhor opção dependeu do custo aceito, porque cada saída acerta mais quanto mais peso recebe: com \code{equal}, as saídas rasas ficam mais fortes, e com \code{linspace}, as profundas, como mostra a tabela das saídas do b3. Com custo médio de até 14 M MACs, \code{equal} acertou até 2,4 pp mais, e com até 18 M, \code{linspace} acertou mais do b2 ao b5, até 0,7 pp. A figura abaixo mostra essa inversão no b3.
+
+\vspace{1pt}
+\includegraphics[width=\linewidth]{tradeoff.pdf}
+
+{\footnotesize b3 com calibração \code{overall}, média de 5 treinos. Em cada curva, o limiar aumenta de 0,50 a 0,99 da esquerda para a direita.\par}
+
+A alternativa mais simples à cascata é usar a mesma saída para todas as imagens. Para cada configuração, a cascata foi comparada com a saída fixa mais barata entre as que custam pelo menos o mesmo que ela, para que a saída fixa nunca ficasse em desvantagem de custo. A cascata custou de 8\% a 22\% menos que essa saída e acertou o mesmo ou mais: de 0,27 a 0,65 pp mais no b4 e no b5, 0,31 pp mais no b2 \code{equal} e o mesmo no b2 \code{linspace} e no b3. No b3 \code{linspace}, por exemplo, a terceira saída sozinha acertou 91,34\% com 20,5 M MACs, praticamente o mesmo que a cascata, que gastou 16,6 M. A economia, portanto, não vem só de usar uma rede menor, mas de levar cada imagem só até onde ela precisa.
+
+O limiar faz uma promessa: com \code{p\_tar} de 0,90, por exemplo, as imagens resolvidas nas saídas antecipadas deveriam acertar pelo menos 90\% das vezes. Sem calibração, essa promessa valeu em todos os modelos só até \code{p\_tar} 0,90, porque as saídas profundas são confiantes demais. Com \code{overall}, ela valeu até 0,96, e a acurácia no ponto de operação não mudou em relação a \code{none} (diferença de −0,04 a +0,06 pp). Com \code{branches}, ela valeu em todos os limiares, e a confiança ficou mais próxima do acerto: o erro de calibração esperado (ECE), que mede a distância média entre confiança e acerto, foi de 1,16\% na média das saídas, contra 4,90\% sem calibração e 6,74\% com \code{overall}. O ECE foi calculado em cada saída, no teste, com 15 intervalos de confiança de mesma largura, e mudou no máximo 0,1 pp com 10 ou 20 intervalos ou com intervalos de mesmo número de imagens. Ele piora com \code{overall} porque a temperatura única reduz o excesso de confiança das saídas profundas, mas deixa as rasas, que já eram bem calibradas, com confiança de menos. O ECE pune os dois erros da mesma forma, mas, para a cascata, só o excesso de confiança quebra a promessa, enquanto a falta de confiança apenas manda mais imagens adiante. Pela NLL, que não depende de intervalos, \code{overall} ficou melhor que \code{none} (0,527 contra 0,604), e \code{branches}, melhor que os dois (0,482). Por isso, na escolha da calibração, pesou mais a promessa do que o ECE.
+
+Por outro lado, \code{branches} deixou a rede mais cautelosa: ela resolveu 61,8\% das imagens nas saídas antecipadas, contra 88,2\% com \code{overall}, e acertou até 0,47 pp menos, de forma confirmada em 7 das 9 configurações. Por isso a configuração escolhida usa \code{overall}. A figura abaixo mostra a promessa e a fração enviada à nuvem nos três modos.
+
+\vspace{1pt}
+\includegraphics[width=\linewidth]{calibracao.pdf}
+
+{\footnotesize b2 a b5 com pesos \code{equal} e \code{linspace}, 5 treinos cada. À esquerda, o acerto das imagens resolvidas nas saídas antecipadas menos o limiar, no pior dos 40 modelos: acima da linha tracejada, a promessa vale em todos eles. À direita, a fração das imagens enviada à nuvem, na média dos 40.\par}
+
+\secao{Próximos passos}
+
+Até aqui, o custo foi medido em MACs, que não contam o acesso à memória nem o tempo de rede entre a borda e a nuvem. Para ver se a economia aparece também no tempo, foi medido o tempo até cada saída em uma CPU limitada a 2 núcleos, com uma imagem por vez, e o tempo médio da cascata foi estimado com a fração das imagens que parou em cada saída. Na configuração escolhida, a cascata levou 2,85 ms por imagem, 61\% dos 4,67 ms do b0, quase a mesma proporção dos MACs. Cada saída antecipada acrescentou cerca de 0,05 ms, que os MACs não contam, e as imagens que chegaram ao fim da rede levaram 5\% a mais que no b0.
+
+Para medir o tempo, a borda vai ser um computador local só com CPU, limitado a poucos núcleos para se aproximar de um dispositivo de borda, e a nuvem, instâncias da AWS só com CPU, todas do mesmo tipo, em São Paulo, Virgínia, Frankfurt e Tóquio, a distâncias crescentes da borda. A borda vai se conectar por Wi-Fi e por rede celular. Serão comparadas quatro estratégias: enviar todas as imagens à nuvem, a cascata enviando o mapa de features, a cascata enviando a imagem, para a nuvem refazer a rede inteira, e rodar tudo na borda. O modelo é o b3 \code{linspace} do primeiro treino, com \code{p\_tar} de 0,80, 0,90 e 0,99 e cortes depois dos blocos 10 e 14. Para cada imagem, serão medidos a latência, dividida entre borda, rede e nuvem, e os bytes enviados, com 1000 imagens de teste por configuração e pelo menos duas sessões por região, em horários diferentes. A acurácia e a fração resolvida na borda devem repetir as medidas aqui.
+
+Os experimentos devem responder se essa economia de tempo se mantém na CPU da borda e a partir de que distância da nuvem a cascata responde mais rápido que enviar tudo, já que ela evita a rede em 88\% das imagens. Também devem mostrar se enviar o mapa de features compensa. Em 32 $\times$ 32, o mapa e a imagem têm quase o mesmo tamanho, então a vantagem do mapa, se houver, deve vir de a nuvem não refazer os primeiros blocos, e não da banda. A cauda da latência também será medida, porque a variação da rede afeta só as imagens enviadas à nuvem. A energia e um dispositivo de borda real ficam fora desses experimentos.
+
+\end{document}
