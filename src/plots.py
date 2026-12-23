@@ -175,8 +175,8 @@ def plot_calibration(curves, config="b5 equal"):
         ax.set_ylabel("acurácia no teste (%)", fontsize=9)
     legend(axes[0][1], loc="lower right")
     return save(fig, "calib_effect.png",
-                f"Calibração no {config}: ganha com limiar fixo, empata no mesmo custo "
-                "(média de 5 treinos)")
+                f"Calibração no {config}: com limiar fixo, overall ganha; no mesmo custo, "
+                "overall empata e por saída fica abaixo\n(média de 5 treinos)")
 
 
 def plot_edge_accuracy(curves, configs=("b3 equal", "b5 equal")):

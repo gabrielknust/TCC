@@ -43,8 +43,10 @@ MODEL_PATHS = [
 # --- Hiperparâmetros fixos ---
 BATCH_SIZE = 128
 DATA_ROOT = "./data"
-LBFGS_LR = 0.01
+LBFGS_LR = 1.0
 LBFGS_MAX_ITER = 50
+LBFGS_LINE_SEARCH = "strong_wolfe"
+MAX_FINAL_GRAD = 1e-3
 T_INIT = 1.5               # convenção de Guo et al.
 
 
@@ -73,7 +75,8 @@ def fit_temperature(logits, labels, device):
     labels = labels.to(device)
     T = nn.Parameter(torch.ones(1, device=device) * T_INIT)
     nll = nn.CrossEntropyLoss()
-    optimizer = optim.LBFGS([T], lr=LBFGS_LR, max_iter=LBFGS_MAX_ITER)
+    optimizer = optim.LBFGS([T], lr=LBFGS_LR, max_iter=LBFGS_MAX_ITER,
+                            line_search_fn=LBFGS_LINE_SEARCH)
 
     with torch.no_grad():
         nll_before = nll(logits / T_INIT, labels).item()
@@ -86,8 +89,11 @@ def fit_temperature(logits, labels, device):
 
     optimizer.step(closure)
 
-    with torch.no_grad():
-        nll_after = nll(logits / T, labels).item()
+    nll_after = closure().item()
+    if abs(T.grad.item()) > MAX_FINAL_GRAD:
+        raise RuntimeError(
+            f"T não convergiu: T={T.item():.4f}, dNLL/dT={T.grad.item():.2e}"
+        )
 
     return T.item(), nll_before, nll_after
 
@@ -136,7 +142,9 @@ def calibrate_one(model_path, device):
     ckpt = torch.load(model_path, map_location=device, weights_only=False)
     ckpt["temperatures_branches"] = temperatures_branches
     ckpt["temperature_overall"] = T_overall
-    torch.save(ckpt, model_path)
+    tmp_path = f"{model_path}.tmp"
+    torch.save(ckpt, tmp_path)
+    os.replace(tmp_path, model_path)
     print(f"\nSalvo em: {model_path}")
 
 

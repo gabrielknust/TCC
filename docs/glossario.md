@@ -281,8 +281,8 @@ Os dois modos de calibrar aqui. `overall` usa um único `T` para todas as saída
 ### LBFGS
 O algoritmo que procura o valor de `T`. Funciona como uma busca guiada: testa um valor,
 vê como a NLL reage, usa os últimos passos para estimar a curvatura da função e dar o
-próximo passo. Aqui começa em `T = 1.5` e faz 50 iterações, em
-[src/calibrate.py](../src/calibrate.py).
+próximo passo. Aqui começa em `T = 1.5`, usa busca em linha para definir o tamanho de cada
+passo e faz até 50 iterações, em [src/calibrate.py](../src/calibrate.py).
 
 ### Overconfident
 Modelo que diz 95% de certeza e acerta 80% das vezes. O contrário, dizer 60% e acertar
