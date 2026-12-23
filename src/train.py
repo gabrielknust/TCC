@@ -1,7 +1,11 @@
 import csv
+import json
 import logging
 import os
+import platform
 import random
+import subprocess
+import time
 from datetime import datetime
 
 import numpy as np
@@ -80,6 +84,16 @@ def get_loss_weights(spec, n_exits):
     return weights
 
 
+ECE_BINS = 15
+
+
+def expected_calibration_error(confs, hits):
+    bins = torch.clamp((confs * ECE_BINS).long(), max=ECE_BINS - 1)
+    conf_sum = torch.bincount(bins, weights=confs, minlength=ECE_BINS)
+    hit_sum = torch.bincount(bins, weights=hits.float(), minlength=ECE_BINS)
+    return 100 * (hit_sum - conf_sum).abs().sum().item() / confs.numel()
+
+
 def evaluate(model, loader, criterion, weights, device):
     model.eval()
     n_exits = model.n_branches + 1
@@ -87,6 +101,8 @@ def evaluate(model, loader, criterion, weights, device):
     exit_losses = torch.zeros(n_exits, device=device)
     total_loss = torch.zeros((), device=device)
     total = 0
+    confs = [[] for _ in range(n_exits)]
+    hits = [[] for _ in range(n_exits)]
     with torch.no_grad():
         for images, labels in loader:
             images, labels = images.to(device), labels.to(device)
@@ -95,11 +111,40 @@ def evaluate(model, loader, criterion, weights, device):
             loss = sum(w * l for w, l in zip(weights, losses))
             total_loss += loss * images.size(0)
             for i, (o, l) in enumerate(zip(outs, losses)):
-                correct[i] += (o.argmax(1) == labels).sum()
+                conf, pred = torch.softmax(o.float(), dim=1).max(dim=1)
+                hit = pred == labels
+                correct[i] += hit.sum()
                 exit_losses[i] += l * images.size(0)
+                confs[i].append(conf)
+                hits[i].append(hit)
             total += labels.size(0)
     accs = (100 * correct / total).tolist()
-    return total_loss.item() / total, accs, (exit_losses / total).tolist()
+    calibration = {
+        "ece": [expected_calibration_error(torch.cat(c), torch.cat(h))
+                for c, h in zip(confs, hits)],
+        "conf": [100 * torch.cat(c).mean().item() for c in confs],
+    }
+    return total_loss.item() / total, accs, (exit_losses / total).tolist(), calibration
+
+
+def git_commit():
+    try:
+        out = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True,
+                             text=True, check=True)
+        return out.stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def environment_info(device):
+    return {
+        "python": platform.python_version(),
+        "torch": torch.__version__,
+        "cuda": torch.version.cuda,
+        "cudnn": torch.backends.cudnn.version(),
+        "device": torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu",
+        "git_commit": git_commit(),
+    }
 
 
 def run_training(loss_weights_spec, trainloader, valloader, testloader,
@@ -178,8 +223,13 @@ def run_training(loss_weights_spec, trainloader, valloader, testloader,
             ["epoch", "phase", "lr", "train_loss", "val_loss"]
             + [f"train_loss_{e}" for e in exit_names]
             + [f"val_loss_{e}" for e in exit_names]
-            + [f"val_acc_{e}" for e in exit_names])
+            + [f"val_acc_{e}" for e in exit_names]
+            + [f"train_acc_{e}" for e in exit_names]
+            + [f"val_ece_{e}" for e in exit_names]
+            + [f"val_conf_{e}" for e in exit_names]
+            + ["grad_norm_mean", "grad_norm_max", "epoch_seconds"])
     logging.info(f"Histórico por época: {history_path}")
+    started_at = datetime.now()
 
     def save_checkpoint(path, key, epoch_done):
         torch.save({
@@ -222,8 +272,13 @@ def run_training(loss_weights_spec, trainloader, valloader, testloader,
             is_finetuning = True
 
         model.train()
+        epoch_start = time.time()
         running_loss = torch.zeros((), device=device)
         running_exit_losses = torch.zeros(n_exits, device=device)
+        running_exit_correct = torch.zeros(n_exits, device=device)
+        grad_norm_sum = torch.zeros((), device=device)
+        grad_norm_max = torch.zeros((), device=device)
+        n_steps = 0
         lr = optimizer.param_groups[0]["lr"]
         phase = "FineTune" if is_finetuning else "Warmup"
         bar = tqdm(trainloader, desc=f"[{tag}|{phase}] Ep {epoch+1}/{EPOCHS}")
@@ -234,9 +289,16 @@ def run_training(loss_weights_spec, trainloader, valloader, testloader,
             losses = [criterion(o, labels) for o in outs]
             loss = sum(w * l for w, l in zip(weights, losses))
             loss.backward()
+            grad_norm = torch.nn.utils.get_total_norm(
+                [p.grad for p in model.parameters() if p.grad is not None])
+            grad_norm_sum += grad_norm
+            grad_norm_max = torch.maximum(grad_norm_max, grad_norm)
+            n_steps += 1
             optimizer.step()
             running_loss += loss.detach() * images.size(0)
             running_exit_losses += torch.stack(losses).detach() * images.size(0)
+            running_exit_correct += torch.stack(
+                [(o.detach().argmax(1) == labels).sum() for o in outs])
             if not bar.disable:
                 bar.set_postfix(loss=loss.item())
 
@@ -245,8 +307,10 @@ def run_training(loss_weights_spec, trainloader, valloader, testloader,
 
         train_loss = running_loss.item() / n_train
         train_exit_losses = (running_exit_losses / n_train).tolist()
-        val_loss, val_accs, val_exit_losses = evaluate(
+        train_accs = (100 * running_exit_correct / n_train).tolist()
+        val_loss, val_accs, val_exit_losses, val_calibration = evaluate(
             model, valloader, criterion, weights, device)
+        epoch_seconds = time.time() - epoch_start
 
         accs_str = " | ".join(f"S{i+1}: {a:.1f}%" for i, a in enumerate(val_accs[:-1]))
         logging.info(
@@ -258,7 +322,12 @@ def run_training(loss_weights_spec, trainloader, valloader, testloader,
                 [epoch + 1, phase, f"{lr:.3e}", f"{train_loss:.5f}", f"{val_loss:.5f}"]
                 + [f"{l:.5f}" for l in train_exit_losses]
                 + [f"{l:.5f}" for l in val_exit_losses]
-                + [f"{a:.3f}" for a in val_accs])
+                + [f"{a:.3f}" for a in val_accs]
+                + [f"{a:.3f}" for a in train_accs]
+                + [f"{e:.3f}" for e in val_calibration["ece"]]
+                + [f"{c:.3f}" for c in val_calibration["conf"]]
+                + [f"{grad_norm_sum.item() / max(n_steps, 1):.5f}",
+                   f"{grad_norm_max.item():.5f}", f"{epoch_seconds:.1f}"])
 
         # Ambos como "menor é melhor": a acurácia entra negada.
         scores = {"loss": val_loss, "acc": -sum(val_accs) / len(val_accs)}
@@ -266,6 +335,7 @@ def run_training(loss_weights_spec, trainloader, valloader, testloader,
         for key, sel in selections.items():
             if scores[key] < sel["best"] - sel["delta"]:
                 sel["best"] = scores[key]
+                sel["epoch"] = epoch + 1
                 improved.append(key)
                 save_checkpoint(sel["path"], key, epoch + 1)
 
@@ -290,11 +360,44 @@ def run_training(loss_weights_spec, trainloader, valloader, testloader,
     logging.info(f"Checkpoint [last]: {last_path}")
 
     finals = [(key, sel["path"]) for key, sel in selections.items()]
+    summary = {
+        "n_branches": N_BRANCHES,
+        "loss_weights_spec": loss_weights_spec,
+        "loss_weights": weights,
+        "variant": VARIANT,
+        "exit_positions": list(model.exit_positions),
+        "extra_stride1_blocks": list(model.extra_stride1_blocks),
+        "train_seed": None if TRAIN_SEED is None else int(TRAIN_SEED),
+        "split_seed": SPLIT_SEED,
+        "epochs": EPOCHS,
+        "epochs_run": epoch + 1,
+        "warmup_epochs": WARMUP_EPOCHS,
+        "batch_size": BATCH_SIZE,
+        "lr_warmup": LR_WARMUP,
+        "lr_finetune": LR_FINETUNE,
+        "weight_decay": WEIGHT_DECAY,
+        "lr_schedule": LR_SCHEDULE,
+        "exit_head": EXIT_HEAD,
+        "pretrained": PRETRAINED,
+        "patience": PATIENCE,
+        "gpu_data": GPU_DATA,
+        "n_train": n_train,
+        "ece_bins": ECE_BINS,
+        "checkpoints": {key: {"path": sel["path"], "epoch": sel.get("epoch")}
+                        for key, sel in selections.items()}
+        | {"last": {"path": last_path, "epoch": epoch + 1}},
+        "test": {},
+        "started_at": started_at.isoformat(timespec="seconds"),
+        "environment": environment_info(device),
+    }
     for key, path in finals + [("last", last_path)]:
         logging.info(f"Avaliando checkpoint [{key}]...")
         ckpt = torch.load(path, map_location=device, weights_only=False)
         model.load_state_dict(ckpt["state_dict"])
-        test_loss, test_accs, _ = evaluate(model, testloader, criterion, weights, device)
+        test_loss, test_accs, _, test_calibration = evaluate(
+            model, testloader, criterion, weights, device)
+        summary["test"][key] = {"loss": test_loss, "acc": test_accs,
+                                "ece": test_calibration["ece"]}
         logging.info("-" * 60)
         logging.info(
             f"RESULTADOS FINAIS (TEST) — {loss_weights_spec} "
@@ -305,6 +408,14 @@ def run_training(loss_weights_spec, trainloader, valloader, testloader,
             logging.info(f"Acc Saída {i+1}: {a:.2f}%")
         logging.info(f"Acc Final:    {test_accs[-1]:.2f}%")
         logging.info("-" * 60)
+
+    finished_at = datetime.now()
+    summary["finished_at"] = finished_at.isoformat(timespec="seconds")
+    summary["duration_seconds"] = round((finished_at - started_at).total_seconds(), 1)
+    summary_path = history_path.replace(".csv", ".json")
+    with open(summary_path, "w") as fh:
+        json.dump(summary, fh, indent=2, ensure_ascii=False)
+    logging.info(f"Resumo do treino: {summary_path}")
 
 
 def main():
